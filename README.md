@@ -111,4 +111,4 @@ After building, this creates an executable that can be found in the `/build/bin/
 
 ## License
 
-This project is licensed under the MIT License - See the [License.md](https://github.com/DanielContreras/SDL2-Game/blob/main/LICENSE) file for details.
+This project is licensed under the MIT License - See the [License](LICENSE) file for details.
