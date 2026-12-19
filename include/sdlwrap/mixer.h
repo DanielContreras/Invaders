@@ -31,9 +31,6 @@ public:
   void resume_music();
   void rewind_music();
   void halt_music();
-
-private:
-  bool audio_open_ = false;
 };
 
 } // namespace SDLWrap

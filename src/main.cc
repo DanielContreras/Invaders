@@ -1,5 +1,5 @@
+#include <cstdlib>
 #include <exception>
-#include <iostream>
 #include <string>
 
 #include "game/game.h"
@@ -46,8 +46,9 @@ int main(int /*argc*/, char* /*argv*/[]) {
       if (frame_ticks < utils::screen_tick_per_frame)
         SDL_Delay(utils::screen_tick_per_frame - frame_ticks);
     }
-  } catch (std::exception& e) {
-    std::cerr << e.what() << std::endl;
+  } catch (const std::exception& e) {
+    CORE_CRITICAL("{}", e.what());
+    return EXIT_FAILURE;
   }
-  return 0;
+  return EXIT_SUCCESS;
 }

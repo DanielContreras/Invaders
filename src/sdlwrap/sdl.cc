@@ -4,15 +4,13 @@
 #include <SDL_ttf.h>
 
 #include "log.h"
+#include "sdlwrap/error.h"
 
 namespace SDLWrap {
 
 SDL::SDL(uint32_t flags) {
-  if (SDL_Init(flags) != 0) {
-    CORE_CRITICAL("SDL_Init has failed. Error: {}", SDL_GetError());
-    // TODO: Should throw an exception here and not allow application to continue running
-    return;
-  }
+  if (SDL_Init(flags) != 0)
+    throw Error("SDL_Init failed");
   CORE_DEBUG("SDL successfully initialized");
 }
 
@@ -26,19 +24,14 @@ SDL::~SDL() {
 }
 
 void SDL::init_TTF() {
-  if (TTF_Init() != 0) {
-    CORE_ERROR("TTF Failed to initialize. Error: {}", TTF_GetError());
-    return;
-    // TODO: Throw exception?
-  }
-  CORE_DEBUG("SDL_TTF successfully iniitalized");
+  if (TTF_Init() != 0)
+    throw Error("TTF_Init failed");
+  CORE_DEBUG("SDL_TTF successfully initialized");
 }
 
 void SDL::init_subsystems(uint32_t flags) {
-  if (SDL_InitSubSystem(flags) != 0) {
-    CORE_CRITICAL("SDL has failed to init subsystems. Error: {}", SDL_GetError());
-    return;
-  }
+  if (SDL_InitSubSystem(flags) != 0)
+    throw Error("SDL_InitSubSystem failed");
   CORE_DEBUG("SDL has successfully initialized its subsystems");
 }
 

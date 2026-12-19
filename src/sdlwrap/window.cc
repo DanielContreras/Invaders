@@ -1,17 +1,15 @@
 #include "sdlwrap/window.h"
 
 #include "log.h"
+#include "sdlwrap/error.h"
 
 namespace SDLWrap {
 
 Window::Window(const char* title, int w, int h, uint32_t flags)
     : window_(
         SDL_CreateWindow(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, flags)) {
-  if (window_ == nullptr) {
-    CORE_CRITICAL("Window failed to init. Error {}", SDL_GetError());
-    // TODO: Should throw an exception here and not allow application to continue running
-    return;
-  }
+  if (window_ == nullptr)
+    throw Error("SDL_CreateWindow failed");
   CORE_DEBUG("Window successfully initialized");
 }
 
