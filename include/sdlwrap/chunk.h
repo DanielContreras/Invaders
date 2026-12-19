@@ -5,17 +5,18 @@
 
 #include <string>
 
+#include "sdlwrap/deleter.h"
+
 namespace SDLWrap {
 
 class Chunk {
 public:
-  Chunk(const std::string& path);
-  ~Chunk();
+  explicit Chunk(const std::string& path);
 
   Mix_Chunk* get_chunk() const;
 
 private:
-  Mix_Chunk* chunk_;
+  UniquePtr<Mix_Chunk, Mix_FreeChunk> chunk_;
 };
 
 } // namespace SDLWrap

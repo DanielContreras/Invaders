@@ -5,20 +5,20 @@
 
 #include <string>
 
-namespace SDLWrap {
+#include "sdlwrap/deleter.h"
 
-class Renderer;
+namespace SDLWrap {
 
 class Surface {
 public:
-  Surface(SDL_Surface* surface);
-  Surface(const std::string& path);
-  ~Surface();
+  // Takes ownership of the surface and frees it when done
+  explicit Surface(SDL_Surface* surface);
+  explicit Surface(const std::string& path);
 
   SDL_Surface* get_surface() const;
 
 private:
-  SDL_Surface* surface_;
+  UniquePtr<SDL_Surface, SDL_FreeSurface> surface_;
 };
 
 } // namespace SDLWrap

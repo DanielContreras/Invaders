@@ -5,17 +5,17 @@
 
 #include <string>
 
+#include "sdlwrap/deleter.h"
+
 namespace SDLWrap {
 
-class Renderer;
 class Surface;
 
 class Font {
 public:
   Font(const std::string& path, int font_size, long index = 0);
-  ~Font();
 
-  bool load_from_file(std::string path, int font_size, long index = 0);
+  bool load_from_file(const std::string& path, int font_size, long index = 0);
   TTF_Font* get_font() const;
   int get_style() const;
   Font& set_style(int style = TTF_STYLE_NORMAL);
@@ -23,7 +23,7 @@ public:
   Surface render_text_blended(const std::string& text, SDL_Color fg);
 
 private:
-  TTF_Font* font_;
+  UniquePtr<TTF_Font, TTF_CloseFont> font_;
 };
 
 } // namespace SDLWrap

@@ -3,6 +3,8 @@
 
 #include <SDL.h>
 
+#include "sdlwrap/deleter.h"
+
 namespace SDLWrap {
 
 class Window;
@@ -11,7 +13,6 @@ class Texture;
 class Renderer {
 public:
   Renderer(Window& window, int index, uint32_t flags);
-  ~Renderer();
 
   SDL_Renderer* get_renderer() const;
 
@@ -21,7 +22,7 @@ public:
   Renderer& present();
 
 private:
-  SDL_Renderer* renderer_;
+  UniquePtr<SDL_Renderer, SDL_DestroyRenderer> renderer_;
 };
 
 } // namespace SDLWrap

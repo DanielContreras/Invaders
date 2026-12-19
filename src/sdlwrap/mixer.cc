@@ -13,12 +13,15 @@ Mixer::Mixer(int frequency, uint16_t format, int channels, int chunksize) {
     CORE_ERROR("SDL_mixer failed to initialize. Error: {}", Mix_GetError());
     return;
   }
+  audio_open_ = true;
   CORE_DEBUG("SDL_mixer successfully opened");
 }
 
 Mixer::~Mixer() {
-  Mix_CloseAudio();
-  CORE_DEBUG("SDL_Mixer successfully closed");
+  if (audio_open_) {
+    Mix_CloseAudio();
+    CORE_DEBUG("SDL_Mixer successfully closed");
+  }
 }
 
 int Mixer::play_channel(int channel, const Chunk& chunk, int loops) {

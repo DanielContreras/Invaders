@@ -5,18 +5,19 @@
 
 #include <string>
 
+#include "sdlwrap/deleter.h"
+
 namespace SDLWrap {
 
 class Music {
 public:
-  Music(const std::string& path);
-  ~Music();
+  explicit Music(const std::string& path);
 
   Mix_Music* get_music() const;
   Mix_MusicType get_type() const;
 
 private:
-  Mix_Music* music_ = nullptr;
+  UniquePtr<Mix_Music, Mix_FreeMusic> music_;
 };
 
 } // namespace SDLWrap

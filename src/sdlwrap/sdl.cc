@@ -17,7 +17,7 @@ SDL::SDL(uint32_t flags) {
 }
 
 SDL::~SDL() {
-  if (TTF_Init() == 0) {
+  if (TTF_WasInit()) {
     TTF_Quit();
     CORE_DEBUG("SDL_TTF successfully destroyed");
   }
