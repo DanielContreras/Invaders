@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.1) # CMake version check
+cmake_minimum_required(VERSION 3.16...4.0) # CMake version check
 project(Invaders) # Create project "Invaders"
 set(CMAKE_CXX_STANDARD 20) # Enable c++20 standard
 
