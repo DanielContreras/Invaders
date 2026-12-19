@@ -8,7 +8,7 @@ namespace SDLWrap {
 Music::Music(const std::string& path) : music_(Mix_LoadMUS(path.c_str())) {
   if (music_ == nullptr)
     throw Error("Mix_LoadMUS failed for " + path);
-  CORE_DEBUG("Music successfully loaded");
+  LOG_DEBUG("Music successfully loaded");
 }
 
 Mix_Music* Music::get_music() const { return music_.get(); }

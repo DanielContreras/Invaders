@@ -43,6 +43,10 @@ target_include_directories(${PROJECT_NAME} PRIVATE include)
 # SYSTEM: don't show warnings from inside third-party Eigen headers
 target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE dep/Eigen)
 
+# Log calls below this level are compiled out: debug and up in Debug builds, info and up otherwise
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+  SPDLOG_ACTIVE_LEVEL=$<IF:$<CONFIG:Debug>,SPDLOG_LEVEL_DEBUG,SPDLOG_LEVEL_INFO>)
+
 target_compile_options(${PROJECT_NAME} PRIVATE
   "$<$<CXX_COMPILER_ID:MSVC>:/W4;/permissive->"
   "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic;-Wshadow>")

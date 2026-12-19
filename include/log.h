@@ -1,27 +1,24 @@
 #ifndef LOG_H_
 #define LOG_H_
 
-#include <memory.h>
+// SPDLOG_ACTIVE_LEVEL comes from CMake. Calls below it are removed at compile time,
+// so LOG_DEBUG costs nothing in a Release build.
 #include <spdlog/spdlog.h>
 
-namespace poopy {
+namespace logging {
 
-class Logger {
-public:
-  static void init();
-  inline static std::shared_ptr<spdlog::logger>& get_core_logger() { return core_logger_; }
+// Sets up spdlog's default logger: colored console output plus invaders.log.
+// Call once, at the top of main().
+void init();
 
-private:
-  static std::shared_ptr<spdlog::logger> core_logger_;
-};
+} // namespace logging
 
-} // namespace poopy
-
-#define CORE_TRACE(...)    ::poopy::Logger::get_core_logger()->trace(__VA_ARGS__)
-#define CORE_INFO(...)     ::poopy::Logger::get_core_logger()->info(__VA_ARGS__)
-#define CORE_DEBUG(...)    ::poopy::Logger::get_core_logger()->debug(__VA_ARGS__)
-#define CORE_WARN(...)     ::poopy::Logger::get_core_logger()->warn(__VA_ARGS__)
-#define CORE_ERROR(...)    ::poopy::Logger::get_core_logger()->error(__VA_ARGS__)
-#define CORE_CRITICAL(...) ::poopy::Logger::get_core_logger()->critical(__VA_ARGS__)
+// The SPDLOG_ macros also record the file and line of each call
+#define LOG_TRACE(...)    SPDLOG_TRACE(__VA_ARGS__)
+#define LOG_DEBUG(...)    SPDLOG_DEBUG(__VA_ARGS__)
+#define LOG_INFO(...)     SPDLOG_INFO(__VA_ARGS__)
+#define LOG_WARN(...)     SPDLOG_WARN(__VA_ARGS__)
+#define LOG_ERROR(...)    SPDLOG_ERROR(__VA_ARGS__)
+#define LOG_CRITICAL(...) SPDLOG_CRITICAL(__VA_ARGS__)
 
 #endif // LOG_H_

@@ -10,12 +10,12 @@
 using namespace SDLWrap;
 
 int main(int /*argc*/, char* /*argv*/[]) {
-  poopy::Logger::init();
+  logging::init();
   try {
     SDL sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     sdl.init_TTF();
     Window window("Space Invaders", utils::width, utils::height, SDL_WINDOW_SHOWN);
-    CORE_INFO("Window refresh rate: {}", window.get_refresh_rate());
+    LOG_INFO("Window refresh rate: {}", window.get_refresh_rate());
     Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
 
     Game game;
@@ -47,7 +47,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
         SDL_Delay(utils::screen_tick_per_frame - frame_ticks);
     }
   } catch (const std::exception& e) {
-    CORE_CRITICAL("{}", e.what());
+    LOG_CRITICAL("{}", e.what());
     return EXIT_FAILURE;
   }
   return EXIT_SUCCESS;

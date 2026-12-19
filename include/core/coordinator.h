@@ -16,16 +16,16 @@ public:
     component_manager_ = std::make_unique<ComponentManager>();
     entity_manager_ = std::make_unique<EntityManager>();
     system_manager_ = std::make_unique<SystemManager>();
-    CORE_DEBUG("Coordinator successfully initialized");
+    LOG_DEBUG("Coordinator successfully initialized");
   }
 
   Entity create_entity() {
-    CORE_DEBUG("Entity created");
+    LOG_TRACE("Entity created");
     return entity_manager_->create_entity();
   }
 
   void destroy_entity(Entity entity) {
-    CORE_DEBUG("Entity destroyed");
+    LOG_TRACE("Entity destroyed");
     entity_manager_->destroy_entity(entity);
     component_manager_->entity_destroyed(entity);
     system_manager_->entity_destroyed(entity);
@@ -34,7 +34,7 @@ public:
   template <typename T>
   void register_component() {
     component_manager_->register_component<T>();
-    CORE_DEBUG("Component Registered");
+    LOG_DEBUG("Component Registered");
   }
 
   template <typename T>
@@ -46,7 +46,7 @@ public:
     entity_manager_->set_signature(entity, signature);
 
     system_manager_->entity_signature_changed(entity, signature);
-    CORE_DEBUG("Component added");
+    LOG_TRACE("Component added");
   }
 
   template <typename T>
@@ -58,7 +58,7 @@ public:
     entity_manager_->set_signature(entity, signature);
 
     system_manager_->entity_signature_changed(entity, signature);
-    CORE_DEBUG("Component removed");
+    LOG_TRACE("Component removed");
   }
 
   template <typename T>
@@ -73,14 +73,14 @@ public:
 
   template <typename T>
   std::shared_ptr<T> register_system() {
-    CORE_DEBUG("System registered");
+    LOG_DEBUG("System registered");
     return system_manager_->register_system<T>();
   }
 
   template <typename T>
   void set_system_signature(Signature signature) {
     system_manager_->set_signature<T>(signature);
-    CORE_DEBUG("System signature set");
+    LOG_DEBUG("System signature set");
   }
 
 private:

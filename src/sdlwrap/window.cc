@@ -10,7 +10,7 @@ Window::Window(const char* title, int w, int h, uint32_t flags)
         SDL_CreateWindow(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, flags)) {
   if (window_ == nullptr)
     throw Error("SDL_CreateWindow failed");
-  CORE_DEBUG("Window successfully initialized");
+  LOG_DEBUG("Window successfully initialized");
 }
 
 SDL_Window* Window::get_window() const { return window_.get(); }

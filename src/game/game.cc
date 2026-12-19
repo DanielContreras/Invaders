@@ -10,9 +10,9 @@
 #include "log.h"
 #include "systems/render_system.h"
 
-Game::Game() { CORE_DEBUG("Game initialized"); }
+Game::Game() { LOG_DEBUG("Game initialized"); }
 
-Game::~Game() { CORE_DEBUG("Game destroyed"); }
+Game::~Game() { LOG_DEBUG("Game destroyed"); }
 
 void Game::init() {
   coordinator_.init();
