@@ -31,6 +31,9 @@
 *.out
 *.app
 
+# Log file written by the game
+*.log
+
 # Folders
 build/
 .cache

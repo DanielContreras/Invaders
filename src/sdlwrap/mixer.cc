@@ -12,19 +12,19 @@ namespace SDLWrap {
 Mixer::Mixer(int frequency, uint16_t format, int channels, int chunksize) {
   if (Mix_OpenAudio(frequency, format, channels, chunksize) < 0)
     throw Error("Mix_OpenAudio failed");
-  CORE_DEBUG("SDL_mixer successfully opened");
+  LOG_DEBUG("SDL_mixer successfully opened");
 }
 
 // Only runs if the constructor finished, so the audio device is always open here
 Mixer::~Mixer() {
   Mix_CloseAudio();
-  CORE_DEBUG("SDL_Mixer successfully closed");
+  LOG_DEBUG("SDL_Mixer successfully closed");
 }
 
 int Mixer::play_channel(int channel, const Chunk& chunk, int loops) {
   int chan = Mix_PlayChannel(channel, chunk.get_chunk(), loops);
   if (chan == -1) {
-    CORE_ERROR("Failed to play chunk. Error: {}", Mix_GetError());
+    LOG_ERROR("Failed to play chunk. Error: {}", Mix_GetError());
     // TODO: Throw exception?
   }
   return chan;
@@ -42,7 +42,7 @@ int Mixer::channel_playing(int channel) const { return Mix_Playing(channel); }
 
 void Mixer::play_music(const Music& music, int loops) {
   if (Mix_PlayMusic(music.get_music(), loops) == -1) {
-    CORE_ERROR("Failed to play music. Error: {}", Mix_GetError());
+    LOG_ERROR("Failed to play music. Error: {}", Mix_GetError());
     // TODO: Throw exception?
   }
 }

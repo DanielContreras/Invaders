@@ -15,7 +15,7 @@ Font& Font::load_from_file(const std::string& path, int font_size, long index) {
   font_.reset(TTF_OpenFontIndex(path.c_str(), font_size, index));
   if (font_ == nullptr)
     throw Error("TTF_OpenFontIndex failed for " + path);
-  CORE_DEBUG("Font was successfully loaded");
+  LOG_DEBUG("Font was successfully loaded");
   return *this;
 }
 

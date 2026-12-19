@@ -1,6 +1,6 @@
 #include "systems/render_system.h"
 #include "log.h"
 
-void RenderSystem::init() { CORE_DEBUG("Render system initialized"); }
+void RenderSystem::init() { LOG_DEBUG("Render system initialized"); }
 
-void RenderSystem::update([[maybe_unused]] float dt) { CORE_DEBUG("Render system update"); }
+void RenderSystem::update([[maybe_unused]] float dt) { LOG_TRACE("Render system update"); }

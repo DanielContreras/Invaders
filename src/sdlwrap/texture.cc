@@ -21,7 +21,7 @@ Texture& Texture::load_from_file(Renderer& renderer, const std::string& path) {
   texture_.reset(IMG_LoadTexture(renderer.get_renderer(), path.c_str()));
   if (texture_ == nullptr)
     throw Error("IMG_LoadTexture failed for " + path);
-  CORE_DEBUG("Texture successfully initialized");
+  LOG_DEBUG("Texture successfully initialized");
   return *this;
 }
 
@@ -29,7 +29,7 @@ Texture& Texture::create_from_surface(Renderer& renderer, const Surface& surface
   texture_.reset(SDL_CreateTextureFromSurface(renderer.get_renderer(), surface.get_surface()));
   if (texture_ == nullptr)
     throw Error("SDL_CreateTextureFromSurface failed");
-  CORE_DEBUG("Texture successfully initialized");
+  LOG_DEBUG("Texture successfully initialized");
   return *this;
 }
 
@@ -40,7 +40,7 @@ Texture& Texture::update_text(Renderer& renderer, Font& font, const std::string&
 
 void Texture::destroy() {
   texture_.reset();
-  CORE_DEBUG("Texture destroyed");
+  LOG_DEBUG("Texture destroyed");
 }
 
 SDL_Texture* Texture::get_texture() const { return texture_.get(); }
@@ -48,7 +48,7 @@ SDL_Texture* Texture::get_texture() const { return texture_.get(); }
 int Texture::get_width() const {
   int width = 0;
   if (SDL_QueryTexture(texture_.get(), nullptr, nullptr, &width, nullptr) != 0) {
-    CORE_ERROR("Failed to get width of texture");
+    LOG_ERROR("Failed to get width of texture");
   }
   return width;
 }
@@ -56,7 +56,7 @@ int Texture::get_width() const {
 int Texture::get_height() const {
   int height = 0;
   if (SDL_QueryTexture(texture_.get(), nullptr, nullptr, nullptr, &height) != 0) {
-    CORE_ERROR("Failed to get height of texture");
+    LOG_ERROR("Failed to get height of texture");
   }
   return height;
 }
