@@ -9,7 +9,7 @@
 
 using namespace SDLWrap;
 
-int main(int argc, char* args[]) {
+int main(int /*argc*/, char* /*argv*/[]) {
   poopy::Logger::init();
   try {
     SDL sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
