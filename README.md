@@ -17,6 +17,7 @@ In the following steps we will go over the necessary programs required to build 
 - [SDL2_ttf](https://github.com/libsdl-org/SDL_ttf)
 
 [spdlog](https://github.com/gabime/spdlog) is downloaded automatically by CMake during the first configure, so it does not need to be installed.
+On Windows, the SDL2 libraries are installed automatically by vcpkg (see below).
 
 ## Installation
 
@@ -62,6 +63,8 @@ And then to build the project we run
 cmake --build build/
 ```
 
+You can also use the CMake presets: `cmake --preset linux` and `cmake --build --preset linux` (or `linux-release`).
+
 Similarly, if you need to clean the build files you can run
 
 ```shell
@@ -78,51 +81,24 @@ Or build and run in one step with `cmake --build build --target run`.
 
 ## Building and Running on Windows
 
-If you are on Windows it is recommended that you use the [vcpkg](https://vcpkg.io/en/index.html) package manager to easily install the prerequisite packages. For more information on installing packages and setting up `vcpkg`, please visit their [getting started](https://vcpkg.io/en/getting-started.html) page. The `CMakeLists.txt` file currently searches your system for the necessary libraries. If you do not plan on using `vcpkg` then you will need to re-configure the build files yourself.
+Install [Visual Studio 2022](https://visualstudio.microsoft.com/) with the "Desktop development with C++" workload. It includes CMake and [vcpkg](https://vcpkg.io/), which installs the SDL2 libraries listed in `vcpkg.json` automatically the first time you configure.
 
-Assuming you are using `vcpkg`, we begin by installing `vcpkg` from the project root directory
-
-```shell
-git clone https://github.com/Microsoft/vcpkg.git
-```
-
-Then we run the bootstrap script to build `vcpkg`
+Open **Developer PowerShell for VS 2022**, go to the project folder, and run
 
 ```shell
-.\vcpkg\bootstrap-vcpkg.bat
+cmake --preset windows
+cmake --build --preset windows
 ```
 
-Followed by installing the prerequisite packages necessary for building the project
+The first configure takes a while because vcpkg builds the SDL2 libraries; later builds reuse them. For an optimized build use `cmake --build --preset windows-release`.
 
-```shell
-.\vcpkg\vcpkg.exe install sdl2:x64-windows sdl2-ttf:x64-windows sdl2-image:x64-windows sdl2-mixer:x64-windows
-```
-
-Assuming you have installed the packages using `vcpkg` the next step is to build the project. To do this we first create the build files with
-
-```shell
-cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake
-```
-
-If you installed `vcpkg` somewhere else, replace `vcpkg/` with the path to your `vcpkg` folder. Next, we actually build the project using
-
-```shell
-cmake --build build/
-```
-
-Visual Studio chooses the build type when building rather than when configuring, so for an optimized build use `cmake --build build/ --config Release`.
-
-Similarly, if you need to clean the build files you can run
-
-```shell
-cmake --build build/ --target clean
-```
-
-After building, this creates an executable that can be found in the `build/bin/Debug/` folder. You can run the program with
+After building, the executable is in `build\bin\Debug\` (or `build\bin\Release\`). You can run it with
 
 ```shell
 .\build\bin\Debug\Invaders.exe
 ```
+
+You can also open the project folder in Visual Studio or VS Code, pick the `windows` preset, and build from there. If you use a standalone vcpkg instead of the one bundled with Visual Studio, set the `VCPKG_ROOT` environment variable to its folder first.
 
 ## License
 
