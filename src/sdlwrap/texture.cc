@@ -3,6 +3,7 @@
 #include <SDL_image.h>
 
 #include "log.h"
+#include "sdlwrap/error.h"
 #include "sdlwrap/font.h"
 #include "sdlwrap/renderer.h"
 #include "sdlwrap/surface.h"
@@ -18,22 +19,16 @@ Texture::Texture(Renderer& renderer, const Surface& surface) {
 Texture& Texture::load_from_file(Renderer& renderer, const std::string& path) {
   // reset() frees the texture we held before, if any
   texture_.reset(IMG_LoadTexture(renderer.get_renderer(), path.c_str()));
-  if (texture_ == nullptr) {
-    CORE_CRITICAL("Failed to load texture {}. Error: {}", path, IMG_GetError());
-    // TODO: Should throw an exception here and not allow application to continue running
-    return *this;
-  }
+  if (texture_ == nullptr)
+    throw Error("IMG_LoadTexture failed for " + path);
   CORE_DEBUG("Texture successfully initialized");
   return *this;
 }
 
 Texture& Texture::create_from_surface(Renderer& renderer, const Surface& surface) {
   texture_.reset(SDL_CreateTextureFromSurface(renderer.get_renderer(), surface.get_surface()));
-  if (texture_ == nullptr) {
-    CORE_CRITICAL("Failed to load texture. Error: {}", SDL_GetError());
-    // TODO: Should throw an exception here and not allow application to continue running
-    return *this;
-  }
+  if (texture_ == nullptr)
+    throw Error("SDL_CreateTextureFromSurface failed");
   CORE_DEBUG("Texture successfully initialized");
   return *this;
 }

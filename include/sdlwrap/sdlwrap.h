@@ -2,6 +2,7 @@
 #define SDLWRAP_H_
 
 // General SDL initializers
+#include <sdlwrap/error.h>
 #include <sdlwrap/sdl.h>
 
 // Window header files

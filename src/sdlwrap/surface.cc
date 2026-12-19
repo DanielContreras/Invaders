@@ -5,17 +5,15 @@
 #include <cassert>
 
 #include "log.h"
+#include "sdlwrap/error.h"
 
 namespace SDLWrap {
 
 Surface::Surface(SDL_Surface* surface) : surface_(surface) { assert(surface); }
 
 Surface::Surface(const std::string& path) : surface_(IMG_Load(path.c_str())) {
-  if (surface_ == nullptr) {
-    CORE_ERROR("Failed to load surface. Error: {}", IMG_GetError());
-    // TODO: exception?
-    return;
-  }
+  if (surface_ == nullptr)
+    throw Error("IMG_Load failed for " + path);
   CORE_DEBUG("Surface successfully loaded");
 }
 

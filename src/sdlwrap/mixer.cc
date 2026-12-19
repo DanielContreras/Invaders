@@ -4,24 +4,21 @@
 
 #include "log.h"
 #include "sdlwrap/chunk.h"
+#include "sdlwrap/error.h"
 #include "sdlwrap/music.h"
 
 namespace SDLWrap {
 
 Mixer::Mixer(int frequency, uint16_t format, int channels, int chunksize) {
-  if (Mix_OpenAudio(frequency, format, channels, chunksize) < 0) {
-    CORE_ERROR("SDL_mixer failed to initialize. Error: {}", Mix_GetError());
-    return;
-  }
-  audio_open_ = true;
+  if (Mix_OpenAudio(frequency, format, channels, chunksize) < 0)
+    throw Error("Mix_OpenAudio failed");
   CORE_DEBUG("SDL_mixer successfully opened");
 }
 
+// Only runs if the constructor finished, so the audio device is always open here
 Mixer::~Mixer() {
-  if (audio_open_) {
-    Mix_CloseAudio();
-    CORE_DEBUG("SDL_Mixer successfully closed");
-  }
+  Mix_CloseAudio();
+  CORE_DEBUG("SDL_Mixer successfully closed");
 }
 
 int Mixer::play_channel(int channel, const Chunk& chunk, int loops) {

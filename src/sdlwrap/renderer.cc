@@ -1,6 +1,7 @@
 #include "sdlwrap/renderer.h"
 
 #include "log.h"
+#include "sdlwrap/error.h"
 #include "sdlwrap/texture.h"
 #include "sdlwrap/window.h"
 
@@ -8,11 +9,8 @@ namespace SDLWrap {
 
 Renderer::Renderer(Window& window, int index, uint32_t flags)
     : renderer_(SDL_CreateRenderer(window.get_window(), index, flags)) {
-  if (renderer_ == nullptr) {
-    CORE_CRITICAL("Renderer failed to init. Error {}", SDL_GetError());
-    // TODO: Should throw an exception here and not allow application to continue running
-    return;
-  }
+  if (renderer_ == nullptr)
+    throw Error("SDL_CreateRenderer failed");
   CORE_DEBUG("Renderer successfully initialized");
 }
 

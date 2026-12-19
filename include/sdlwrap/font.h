@@ -15,7 +15,7 @@ class Font {
 public:
   Font(const std::string& path, int font_size, long index = 0);
 
-  bool load_from_file(const std::string& path, int font_size, long index = 0);
+  Font& load_from_file(const std::string& path, int font_size, long index = 0);
   TTF_Font* get_font() const;
   int get_style() const;
   Font& set_style(int style = TTF_STYLE_NORMAL);
