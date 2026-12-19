@@ -1,59 +1,58 @@
-cmake_minimum_required(VERSION 3.16...4.0) # CMake version check
-project(Invaders) # Create project "Invaders"
-set(CMAKE_CXX_STANDARD 20) # Enable c++20 standard
+cmake_minimum_required(VERSION 3.16...4.0)
+project(Invaders LANGUAGES CXX)
 
-if(WIN32)
-  set(CMAKE_TOOLCHAIN_FILE
-      "${CMAKE_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake")
-endif(WIN32)
+# Default to a Debug build when no build type is given (single-config generators only)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+
+# Write build/compile_commands.json for clangd and other tools
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Use -std=c++20, not -std=gnu++20
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(UNIX)
   # Add SDL2 CMake modules
   list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/dep/cmake/sdl2)
-endif(UNIX)
+endif()
 
 # Add SDL2 library
 find_package(SDL2 REQUIRED)
 if(WIN32)
   find_package(SDL2-image REQUIRED)
-endif(WIN32)
+endif()
 if(UNIX)
   find_package(SDL2_image REQUIRED)
-endif(UNIX)
+endif()
 find_package(SDL2_ttf REQUIRED)
 find_package(SDL2_mixer REQUIRED)
 
 # Look for spdlog package (has to be installed on system)
 if(NOT TARGET spdlog)
-  # Stand-alone build
   find_package(spdlog REQUIRED)
 endif()
 
-# Set output directories
+# Put the executable in build/bin
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin/debug)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
-# Set linker flags to a constant
-if(UNIX)
-  set(GCC_COVERAGE_COMPILE_FLAGS "-m64 -g -Wall")
-endif(UNIX)
+# All .cc files under src/; CONFIGURE_DEPENDS re-globs when files are added or removed
+file(GLOB_RECURSE SOURCE_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cc")
 
-# Add linker flag constants to cmake
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GCC_COVERAGE_COMPILE_FLAGS}")
-set(CMAKE_EXE_LINKER_FLAGS
-    "${CMAKE_EXE_LINKER_FLAGS} ${GCC_COVERAGE_LINK_FLAGS}")
-
-# Add all .cc inside the src/ folder and sub-directories to ${SOURCE_FILES}
-file(GLOB_RECURSE SOURCE_FILES "src/*.cc")
-
-# Add header files (-I include)
-include_directories(include dep/Eigen)
-
-# Add executable target
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 
-# Link spdlog pre-compiled library
+target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_20)
+
+target_include_directories(${PROJECT_NAME} PRIVATE include)
+# SYSTEM: don't show warnings from inside third-party Eigen headers
+target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE dep/Eigen)
+
+target_compile_options(${PROJECT_NAME} PRIVATE
+  "$<$<CXX_COMPILER_ID:MSVC>:/W4;/permissive->"
+  "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic;-Wshadow>")
+
 if(WIN32)
   target_link_libraries(
     ${PROJECT_NAME}
@@ -74,4 +73,11 @@ elseif(UNIX)
     PRIVATE SDL2::Image
     PRIVATE SDL2::TTF
     PRIVATE SDL2::Mixer)
-endif(WIN32)
+endif()
+
+# `cmake --build build --target run` builds the game, then runs it from the repo root
+add_custom_target(run
+  COMMAND $<TARGET_FILE:${PROJECT_NAME}>
+  DEPENDS ${PROJECT_NAME}
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  USES_TERMINAL)

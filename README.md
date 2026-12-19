@@ -39,11 +39,7 @@ With your dependencies resolved you can continue on to creating the build direct
 cmake -B build
 ```
 
-If you are using the `clangd` LSP, you can create the `compile_commands.json` at this point as well.
-
-```shell
-cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=1 build/
-```
+The build defaults to Debug and writes `build/compile_commands.json` for `clangd` automatically. For an optimized build, use `cmake -B build -DCMAKE_BUILD_TYPE=Release`.
 
 And then to build the project we run
 
@@ -57,11 +53,13 @@ Similarly, if you need to clean the build files you can run
 cmake --build build/ --target clean
 ```
 
-After building, this creates an executable that can be found in the `build/bin/debug/` folder. You can run the program with
+After building, this creates an executable that can be found in the `build/bin/` folder. You can run the program with
 
 ```shell
-./build/bin/debug/Invaders
+./build/bin/Invaders
 ```
+
+Or build and run in one step with `cmake --build build --target run`.
 
 ## Building and Running on Windows
 
@@ -103,10 +101,10 @@ Similarly, if you need to clean the build files you can run
 cmake --build build/ --target clean
 ```
 
-After building, this creates an executable that can be found in the `/build/bin/debug/Debug/` folder. You can run the program with
+After building, this creates an executable that can be found in the `build/bin/Debug/` folder. You can run the program with
 
 ```shell
-.\build\bin\debug\Debug\Invaders.exe
+.\build\bin\Debug\Invaders.exe
 ```
 
 ## License
