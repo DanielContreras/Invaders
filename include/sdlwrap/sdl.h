@@ -10,6 +10,10 @@ public:
   SDL(uint32_t flags);
   ~SDL();
 
+  // Initializes and shuts down SDL itself, so there must only ever be one
+  SDL(const SDL&) = delete;
+  SDL& operator=(const SDL&) = delete;
+
   void init_TTF();
 
   void init_subsystems(uint32_t flags);

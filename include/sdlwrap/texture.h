@@ -5,6 +5,8 @@
 
 #include <string>
 
+#include "sdlwrap/deleter.h"
+
 namespace SDLWrap {
 
 class Renderer;
@@ -13,27 +15,20 @@ class Font;
 
 class Texture {
 public:
-  Texture();
+  Texture() = default;
   Texture(Renderer& renderer, const std::string& path);
   Texture(Renderer& renderer, const Surface& surface);
-  ~Texture();
 
   Texture& load_from_file(Renderer& renderer, const std::string& path);
   Texture& create_from_surface(Renderer& renderer, const Surface& surface);
-  Texture& update_text(Renderer& renderer, Font& font, std::string text, SDL_Color& color);
+  Texture& update_text(Renderer& renderer, Font& font, const std::string& text, SDL_Color color);
   void destroy();
   SDL_Texture* get_texture() const;
   int get_width() const;
   int get_height() const;
 
-  void lock();
-  void unlock();
-  void* get_pixels();
-  void copy_pixels(void* pixels);
-  int get_pitch();
-
 private:
-  SDL_Texture* texture_;
+  UniquePtr<SDL_Texture, SDL_DestroyTexture> texture_;
 };
 
 } // namespace SDLWrap

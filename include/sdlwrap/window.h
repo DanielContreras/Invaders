@@ -3,12 +3,13 @@
 
 #include <SDL.h>
 
+#include "sdlwrap/deleter.h"
+
 namespace SDLWrap {
 
 class Window {
 public:
   Window(const char* title, int w, int h, uint32_t flags);
-  ~Window();
 
   SDL_Window* get_window() const;
 
@@ -17,7 +18,7 @@ public:
   int get_height() const;
 
 private:
-  SDL_Window* window_;
+  UniquePtr<SDL_Window, SDL_DestroyWindow> window_;
 };
 
 } // namespace SDLWrap

@@ -13,6 +13,10 @@ public:
   Mixer(int frequency, uint16_t format, int channels, int chunksize);
   ~Mixer();
 
+  // Opens and closes the audio device, so there must only ever be one
+  Mixer(const Mixer&) = delete;
+  Mixer& operator=(const Mixer&) = delete;
+
   int play_channel(int channel, const Chunk& chunk, int loops = 0);
   void pause_channel(int channel = -1);
   void resume_channel(int channel = -1);
@@ -29,7 +33,7 @@ public:
   void halt_music();
 
 private:
-  bool audio_open_;
+  bool audio_open_ = false;
 };
 
 } // namespace SDLWrap

@@ -6,44 +6,32 @@
 namespace SDLWrap {
 
 Font::Font(const std::string& path, int font_size, long index) {
-  font_ = TTF_OpenFontIndex(path.c_str(), font_size, index);
+  load_from_file(path, font_size, index);
+}
+
+bool Font::load_from_file(const std::string& path, int font_size, long index) {
+  // reset() closes the font we held before, if any
+  font_.reset(TTF_OpenFontIndex(path.c_str(), font_size, index));
   if (font_ == nullptr) {
     CORE_ERROR("Failed to load font. Error: {}", TTF_GetError());
     // TODO: Exception?
-    return;
+    return false;
   }
   CORE_DEBUG("Font was successfully loaded");
+  return true;
 }
 
-Font::~Font() {
-  if (font_ != nullptr) {
-    TTF_CloseFont(font_);
-    CORE_DEBUG("Font successfully unloaded");
-  }
-}
+TTF_Font* Font::get_font() const { return font_.get(); }
 
-bool Font::load_from_file(std::string path, int font_size, long index) {
-  font_ = TTF_OpenFontIndex(path.c_str(), font_size, index);
-  if (font_ == nullptr) {
-    CORE_ERROR("Failed to load font. Error: {}", TTF_GetError());
-    // TODO: Exception?
-    return 0;
-  }
-  CORE_DEBUG("Font was successfully loaded");
-  return 1;
-}
-
-TTF_Font* Font::get_font() const { return font_; }
-
-int Font::get_style() const { return TTF_GetFontStyle(font_); }
+int Font::get_style() const { return TTF_GetFontStyle(font_.get()); }
 
 Font& Font::set_style(int style) {
-  TTF_SetFontStyle(font_, style);
+  TTF_SetFontStyle(font_.get(), style);
   return *this;
 }
 
 Surface Font::render_text_solid(const std::string& text, SDL_Color fg) {
-  SDL_Surface* surface = TTF_RenderText_Solid(font_, text.c_str(), fg);
+  SDL_Surface* surface = TTF_RenderText_Solid(font_.get(), text.c_str(), fg);
   if (surface == nullptr) {
     CORE_ERROR("Failed to render surface. Error: {}", TTF_GetError());
     // TODO: Exception?
@@ -52,7 +40,7 @@ Surface Font::render_text_solid(const std::string& text, SDL_Color fg) {
 }
 
 Surface Font::render_text_blended(const std::string& text, SDL_Color fg) {
-  SDL_Surface* surface = TTF_RenderText_Blended(font_, text.c_str(), fg);
+  SDL_Surface* surface = TTF_RenderText_Blended(font_.get(), text.c_str(), fg);
   if (surface == nullptr) {
     CORE_ERROR("Failed to render surface. Error: {}", TTF_GetError());
     // TODO: Exception?
