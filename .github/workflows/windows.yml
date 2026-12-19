@@ -3,9 +3,7 @@ name: Windows
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'LICENSE']
   pull_request:
-    paths-ignore: ['**.md', 'LICENSE']
 
 # A newer push to the same PR cancels the run that's still going
 concurrency:
