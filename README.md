@@ -13,7 +13,8 @@ In the following steps we will go over the necessary programs required to build 
 - [SDL2_image](https://github.com/libsdl-org/SDL_image)
 - [SDL2_mixer](https://github.com/libsdl-org/SDL_mixer)
 - [SDL2_ttf](https://github.com/libsdl-org/SDL_ttf)
-- [spdlog](https://github.com/gabime/spdlog)
+
+[spdlog](https://github.com/gabime/spdlog) is downloaded automatically by CMake during the first configure, so it does not need to be installed.
 
 ## Installation
 
@@ -31,7 +32,7 @@ git submodule init && git submodule update
 
 ## Building and Running on Linux
 
-The `CMakeLists.txt` file searches your system for `spdlog` and for `SDL2`; this means you should install the dependencies mentioned in the prerequisite section using your distributions respective package manager. For more information on installing these dependencies please visit their respective github pages.
+The `CMakeLists.txt` file searches your system for `SDL2`; this means you should install the dependencies mentioned in the prerequisite section using your distributions respective package manager. For more information on installing these dependencies please visit their respective github pages.
 
 With your dependencies resolved you can continue on to creating the build directory. You can do this by running
 
@@ -80,7 +81,7 @@ Then we run the bootstrap script to build `vcpkg`
 Followed by installing the prerequisite packages necessary for building the project
 
 ```shell
-.\vcpkg\vcpkg.exe install spdlog:x64-windows sdl2:x64-windows sdl2-ttf:x64-windows sdl2-image:x64-windows sdl2-mixer:x64-windows
+.\vcpkg\vcpkg.exe install sdl2:x64-windows sdl2-ttf:x64-windows sdl2-image:x64-windows sdl2-mixer:x64-windows
 ```
 
 Assuming you have installed the packages using `vcpkg` the next step is to build the project. To do this we first create the build files with

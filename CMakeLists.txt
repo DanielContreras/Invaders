@@ -18,10 +18,14 @@ find_package(SDL2_image CONFIG REQUIRED)
 find_package(SDL2_ttf CONFIG REQUIRED)
 find_package(SDL2_mixer CONFIG REQUIRED)
 
-# Look for spdlog package (has to be installed on system)
-if(NOT TARGET spdlog)
-  find_package(spdlog REQUIRED)
-endif()
+# spdlog: downloaded and built with the project, pinned to a release tag
+include(FetchContent)
+FetchContent_Declare(
+  spdlog
+  GIT_REPOSITORY https://github.com/gabime/spdlog.git
+  GIT_TAG v1.17.0
+  GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(spdlog)
 
 # Put the executable in build/bin
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
