@@ -1,6 +1,6 @@
 # Invaders
 
-Space Invaders like game written in C++. For this project we use [SDL2](https://www.libsdl.org/) to handle the platform layer functions, such as audio and input. SDL2 will also handle the animations and rendering of the application. Using SDL2 allows the application to be built cross-platform with relative ease. We also use [spdlog](https://github.com/gabime/spdlog) for logging and [Eigen](https://eigen.tuxfamily.org/index.php?title=Main_Page) for a simple math library.
+A Space Invaders-like game written in C++. For this project we use [SDL2](https://www.libsdl.org/) to handle the platform layer functions, such as audio and input. SDL2 will also handle the animations and rendering of the application. Using SDL2 allows the application to be built cross-platform with relative ease. We also use [spdlog](https://github.com/gabime/spdlog) for logging and [Eigen](https://eigen.tuxfamily.org/index.php?title=Main_Page) for a simple math library.
 
 ## Getting started
 
@@ -8,7 +8,9 @@ In the following steps we will go over the necessary programs required to build 
 
 ### Prerequisites
 
-- [CMake](https://cmake.org/download/)
+- A C++20 compiler: GCC 10+, Clang 12+, or Visual Studio 2019 16.10+ with the "Desktop development with C++" workload
+- [CMake](https://cmake.org/download/) 3.16 or newer
+- [Git](https://git-scm.com/downloads)
 - [SDL2](https://www.libsdl.org/index.php)
 - [SDL2_image](https://github.com/libsdl-org/SDL_image)
 - [SDL2_mixer](https://github.com/libsdl-org/SDL_mixer)
@@ -33,6 +35,18 @@ git submodule init && git submodule update
 ## Building and Running on Linux
 
 The `CMakeLists.txt` file searches your system for `SDL2`; this means you should install the dependencies mentioned in the prerequisite section using your distributions respective package manager. For more information on installing these dependencies please visit their respective github pages.
+
+On Arch Linux:
+
+```shell
+sudo pacman -S base-devel cmake git sdl2-compat sdl2_image sdl2_ttf sdl2_mixer
+```
+
+On Ubuntu or Debian:
+
+```shell
+sudo apt install build-essential cmake git libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev
+```
 
 With your dependencies resolved you can continue on to creating the build directory. You can do this by running
 
@@ -87,14 +101,16 @@ Followed by installing the prerequisite packages necessary for building the proj
 Assuming you have installed the packages using `vcpkg` the next step is to build the project. To do this we first create the build files with
 
 ```shell
-cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=[path to vcpkg]/scripts/buildsystems/vcpkg.cmake
+cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=vcpkg/scripts/buildsystems/vcpkg.cmake
 ```
 
-making sure to replace `[path to vcpkg]` with the actual path to this file. Next, we actually build the project using
+If you installed `vcpkg` somewhere else, replace `vcpkg/` with the path to your `vcpkg` folder. Next, we actually build the project using
 
 ```shell
 cmake --build build/
 ```
+
+Visual Studio chooses the build type when building rather than when configuring, so for an optimized build use `cmake --build build/ --config Release`.
 
 Similarly, if you need to clean the build files you can run
 
