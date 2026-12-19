@@ -3,9 +3,9 @@
 
 #include <memory>
 
-#include "systems/render_system.h"
 #include "core/coordinator.h"
 #include "sdlwrap/renderer.h"
+#include "systems/render_system.h"
 
 using namespace SDLWrap;
 
