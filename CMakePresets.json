@@ -25,7 +25,6 @@
     {
       "name": "windows",
       "displayName": "Windows (Visual Studio + vcpkg)",
-      "generator": "Visual Studio 17 2022",
       "architecture": "x64",
       "binaryDir": "${sourceDir}/build",
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",

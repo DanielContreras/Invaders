@@ -33,7 +33,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
       game.handle_events(event);
 
       // fps calculation
-      int avg_fps = counted_frames / (fps_timer.get_ticks() / 1000.f);
+      int avg_fps = static_cast<int>(counted_frames / (fps_timer.get_ticks() / 1000.f));
       if (avg_fps > 2000000)
         avg_fps = 0;
 
