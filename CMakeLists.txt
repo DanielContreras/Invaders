@@ -12,21 +12,11 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Use -std=c++20, not -std=gnu++20
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-if(UNIX)
-  # Add SDL2 CMake modules
-  list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/dep/cmake/sdl2)
-endif()
-
-# Add SDL2 library
-find_package(SDL2 REQUIRED)
-if(WIN32)
-  find_package(SDL2-image REQUIRED)
-endif()
-if(UNIX)
-  find_package(SDL2_image REQUIRED)
-endif()
-find_package(SDL2_ttf REQUIRED)
-find_package(SDL2_mixer REQUIRED)
+# SDL2 and its extension libraries, via the CMake config files they install
+find_package(SDL2 CONFIG REQUIRED)
+find_package(SDL2_image CONFIG REQUIRED)
+find_package(SDL2_ttf CONFIG REQUIRED)
+find_package(SDL2_mixer CONFIG REQUIRED)
 
 # Look for spdlog package (has to be installed on system)
 if(NOT TARGET spdlog)
@@ -53,26 +43,18 @@ target_compile_options(${PROJECT_NAME} PRIVATE
   "$<$<CXX_COMPILER_ID:MSVC>:/W4;/permissive->"
   "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic;-Wshadow>")
 
-if(WIN32)
-  target_link_libraries(
-    ${PROJECT_NAME}
-    PRIVATE spdlog::spdlog
-    PRIVATE SDL2::SDL2
-    PRIVATE SDL2::SDL2main
-    PRIVATE SDL2::SDL2_image
-    PRIVATE
-      $<IF:$<TARGET_EXISTS:SDL2_ttf::SDL2_ttf>,SDL2_ttf::SDL2_ttf,SDL2_ttf::SDL2_ttf-static>
-    PRIVATE
-      $<IF:$<TARGET_EXISTS:SDL2_mixer::SDL2_mixer>,SDL2_mixer::SDL2_mixer,SDL2_mixer::SDL2_mixer-static>
-  )
-elseif(UNIX)
-  target_link_libraries(
-    ${PROJECT_NAME}
-    PRIVATE spdlog::spdlog
-    PRIVATE SDL2::Main
-    PRIVATE SDL2::Image
-    PRIVATE SDL2::TTF
-    PRIVATE SDL2::Mixer)
+# vcpkg can provide static-only builds, so fall back to the -static targets when needed
+target_link_libraries(
+  ${PROJECT_NAME}
+  PRIVATE spdlog::spdlog
+          SDL2::SDL2
+          $<IF:$<TARGET_EXISTS:SDL2_image::SDL2_image>,SDL2_image::SDL2_image,SDL2_image::SDL2_image-static>
+          $<IF:$<TARGET_EXISTS:SDL2_ttf::SDL2_ttf>,SDL2_ttf::SDL2_ttf,SDL2_ttf::SDL2_ttf-static>
+          $<IF:$<TARGET_EXISTS:SDL2_mixer::SDL2_mixer>,SDL2_mixer::SDL2_mixer,SDL2_mixer::SDL2_mixer-static>)
+
+# SDL2main supplies the platform entry point (WinMain on Windows); not every install ships it
+if(TARGET SDL2::SDL2main)
+  target_link_libraries(${PROJECT_NAME} PRIVATE SDL2::SDL2main)
 endif()
 
 # `cmake --build build --target run` builds the game, then runs it from the repo root
