@@ -3,12 +3,12 @@
 #include <vector>
 
 #include "components/gravity.h"
+#include "components/renderable.h"
 #include "components/rigid_body.h"
 #include "components/transform.h"
-#include "components/renderable.h"
 #include "core/types.h"
-#include "systems/render_system.h"
 #include "log.h"
+#include "systems/render_system.h"
 
 Game::Game() { CORE_DEBUG("Game initialized"); }
 
@@ -46,6 +46,4 @@ void Game::handle_events(SDL_Event& event) {
   }
 }
 
-void Game::update(float dt) {
-  render_system_->update(dt);
-}
+void Game::update(float dt) { render_system_->update(dt); }

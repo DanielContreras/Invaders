@@ -6,8 +6,8 @@
 #include "core/component_manager.h"
 #include "core/entity_manager.h"
 #include "core/system_manager.h"
-#include "types.h"
 #include "log.h"
+#include "types.h"
 
 class Coordinator {
 public:
@@ -19,9 +19,9 @@ public:
     CORE_DEBUG("Coordinator successfully initialized");
   }
 
-  Entity create_entity() { 
+  Entity create_entity() {
     CORE_DEBUG("Entity created");
-    return entity_manager_->create_entity(); 
+    return entity_manager_->create_entity();
   }
 
   void destroy_entity(Entity entity) {
