@@ -1,12 +1,7 @@
 #include "sdlwrap/sdl.h"
 
-#if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__NT__)
 #include <SDL.h>
 #include <SDL_ttf.h>
-#elif __linux__
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_ttf.h>
-#endif
 
 #include "log.h"
 
