@@ -1,5 +1,7 @@
 # Invaders
 
+[![CI](https://github.com/DanielContreras/Invaders/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/ci.yml)
+
 A Space Invaders-like game written in C++. For this project we use [SDL2](https://www.libsdl.org/) to handle the platform layer functions, such as audio and input. SDL2 will also handle the animations and rendering of the application. Using SDL2 allows the application to be built cross-platform with relative ease. We also use [spdlog](https://github.com/gabime/spdlog) for logging and [Eigen](https://eigen.tuxfamily.org/index.php?title=Main_Page) for a simple math library.
 
 ## Getting started
@@ -81,9 +83,9 @@ Or build and run in one step with `cmake --build build --target run`.
 
 ## Building and Running on Windows
 
-Install [Visual Studio 2022](https://visualstudio.microsoft.com/) with the "Desktop development with C++" workload. It includes CMake and [vcpkg](https://vcpkg.io/), which installs the SDL2 libraries listed in `vcpkg.json` automatically the first time you configure.
+Install [Visual Studio 2022 or newer](https://visualstudio.microsoft.com/) with the "Desktop development with C++" workload. It includes CMake and [vcpkg](https://vcpkg.io/), which installs the SDL2 libraries listed in `vcpkg.json` automatically the first time you configure.
 
-Open **Developer PowerShell for VS 2022**, go to the project folder, and run
+Open **Developer PowerShell for VS**, go to the project folder, and run
 
 ```shell
 cmake --preset windows
