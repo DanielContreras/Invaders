@@ -13,7 +13,7 @@ public:
 
   SDL_Window* get_window() const;
 
-  int get_refresh_rate();
+  int get_refresh_rate() const;
   int get_width() const;
   int get_height() const;
 

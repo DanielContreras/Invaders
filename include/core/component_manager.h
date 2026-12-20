@@ -9,6 +9,8 @@
 #include "core/component_array.h"
 #include "core/types.h"
 
+namespace invaders {
+
 class ComponentManager {
 public:
   template <typename T>
@@ -72,5 +74,7 @@ private:
     return static_cast<ComponentArray<T>&>(*it->second);
   }
 };
+
+} // namespace invaders
 
 #endif // COMPONENT_MANAGER_H_

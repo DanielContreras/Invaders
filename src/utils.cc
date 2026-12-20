@@ -39,7 +39,7 @@ void LTimer::unpause() {
   }
 }
 
-uint32_t LTimer::get_ticks() {
+uint32_t LTimer::get_ticks() const {
   uint32_t time = 0;
   if (started_) {
     if (paused_) {
@@ -51,8 +51,8 @@ uint32_t LTimer::get_ticks() {
   return time;
 }
 
-bool LTimer::is_started() { return started_; }
+bool LTimer::is_started() const { return started_; }
 
-bool LTimer::is_paused() { return paused_ && started_; }
+bool LTimer::is_paused() const { return paused_ && started_; }
 
 } // namespace utils

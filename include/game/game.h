@@ -1,11 +1,12 @@
 #ifndef GAME_H_
 #define GAME_H_
 
+#include <SDL.h>
+
 #include "core/coordinator.h"
-#include "sdlwrap/renderer.h"
 #include "systems/render_system.h"
 
-using namespace SDLWrap;
+namespace invaders {
 
 class Game {
 public:
@@ -17,7 +18,7 @@ public:
   void handle_events(SDL_Event& event);
   void update(float dt);
 
-  inline bool is_running() { return is_running_; }
+  bool is_running() const { return is_running_; }
 
 private:
   bool is_running_ = true;
@@ -25,5 +26,7 @@ private:
   // Owned by coordinator_, which outlives every use of this pointer
   RenderSystem* render_system_ = nullptr;
 };
+
+} // namespace invaders
 
 #endif // GAME_H_

@@ -5,6 +5,8 @@
 
 #include "core/system.h"
 
+namespace invaders {
+
 class RenderSystem : public System {
 public:
   void init();
@@ -12,5 +14,7 @@ public:
 
 private:
 };
+
+} // namespace invaders
 
 #endif // RENDER_SYSTEM_H_

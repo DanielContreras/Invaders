@@ -9,6 +9,8 @@
 #include "core/system.h"
 #include "core/types.h"
 
+namespace invaders {
+
 class SystemManager {
 public:
   // A system is registered together with its signature, so it can never be
@@ -51,5 +53,7 @@ private:
 
   std::unordered_map<std::type_index, Entry> systems_;
 };
+
+} // namespace invaders
 
 #endif // SYSTEM_MANAGER_H_

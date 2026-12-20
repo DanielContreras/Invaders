@@ -7,18 +7,16 @@
 #include "sdlwrap/sdlwrap.h"
 #include "utils.h"
 
-using namespace SDLWrap;
-
 int main(int /*argc*/, char* /*argv*/[]) {
   logging::init();
   try {
-    SDL sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
+    SDLWrap::SDL sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     sdl.init_TTF();
-    Window window("Space Invaders", utils::width, utils::height, SDL_WINDOW_SHOWN);
+    SDLWrap::Window window("Space Invaders", utils::width, utils::height, SDL_WINDOW_SHOWN);
     LOG_INFO("Window refresh rate: {}", window.get_refresh_rate());
-    Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
+    SDLWrap::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
 
-    Game game;
+    invaders::Game game;
     game.init();
 
     SDL_Event event;

@@ -8,6 +8,8 @@
 #include "log.h"
 #include "systems/render_system.h"
 
+namespace invaders {
+
 Game::Game() { LOG_DEBUG("Game initialized"); }
 
 Game::~Game() { LOG_DEBUG("Game destroyed"); }
@@ -32,3 +34,5 @@ void Game::handle_events(SDL_Event& event) {
 }
 
 void Game::update(float dt) { render_system_->update(dt); }
+
+} // namespace invaders

@@ -5,6 +5,8 @@
 
 #include "core/types.h"
 
+namespace invaders {
+
 class System {
 public:
   // Systems are deleted through a System pointer, so the destructor must be virtual
@@ -13,5 +15,7 @@ public:
   // Every entity whose signature matches this system's, kept up to date by SystemManager
   std::set<Entity> entities_;
 };
+
+} // namespace invaders
 
 #endif // SYSTEM_H_

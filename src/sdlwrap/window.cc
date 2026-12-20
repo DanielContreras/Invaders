@@ -27,7 +27,7 @@ int Window::get_height() const {
   return height;
 }
 
-int Window::get_refresh_rate() {
+int Window::get_refresh_rate() const {
   int display_index = SDL_GetWindowDisplayIndex(window_.get());
 
   SDL_DisplayMode mode;
