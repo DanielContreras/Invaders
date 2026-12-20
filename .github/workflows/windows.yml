@@ -17,10 +17,8 @@ jobs:
       # vcpkg stores the SDL2 libraries it builds here, and actions/cache saves the folder between runs
       VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/vcpkg-cache,readwrite
     steps:
-      - name: Check out the code (with submodules)
+      - name: Check out the code
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
 
       - name: Set up vcpkg
         shell: pwsh

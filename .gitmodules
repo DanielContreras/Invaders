@@ -1,3 +1,0 @@
-[submodule "dep/Eigen"]
-	path = dep/Eigen
-	url = https://gitlab.com/libeigen/eigen.git

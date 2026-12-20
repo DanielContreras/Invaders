@@ -1,12 +1,12 @@
 #ifndef TRANSFORM_H_
 #define TRANSFORM_H_
 
-#include <Eigen/Eigen>
+#include "math/vec2.h"
 
 struct Transform {
-  Eigen::Vector3f position;
-  Eigen::Vector3f rotation;
-  Eigen::Vector3f scale;
+  Vec2 position;
+  float rotation = 0.0f;
+  Vec2 scale = {1.0f, 1.0f};
 };
 
 #endif // TRANSFORM_H_

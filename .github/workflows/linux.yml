@@ -14,10 +14,8 @@ jobs:
   build-linux:
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out the code (with submodules)
+      - name: Check out the code
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
 
       - name: Install SDL2 libraries
         run: |
