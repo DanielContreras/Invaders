@@ -3,7 +3,7 @@
 [![Linux](https://github.com/DanielContreras/Invaders/actions/workflows/linux.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/linux.yml)
 [![Windows](https://github.com/DanielContreras/Invaders/actions/workflows/windows.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/windows.yml)
 
-A Space Invaders-like game written in C++. For this project we use [SDL2](https://www.libsdl.org/) to handle the platform layer functions, such as audio and input. SDL2 will also handle the animations and rendering of the application. Using SDL2 allows the application to be built cross-platform with relative ease. We also use [spdlog](https://github.com/gabime/spdlog) for logging and [Eigen](https://eigen.tuxfamily.org/index.php?title=Main_Page) for a simple math library.
+A Space Invaders-like game written in C++. For this project we use [SDL2](https://www.libsdl.org/) to handle the platform layer functions, such as audio and input. SDL2 will also handle the animations and rendering of the application. Using SDL2 allows the application to be built cross-platform with relative ease. We also use [spdlog](https://github.com/gabime/spdlog) for logging.
 
 ## Getting started
 
@@ -24,16 +24,10 @@ On Windows, the SDL2 libraries are installed automatically by vcpkg (see below).
 
 ## Installation
 
-First, we download the project and install the git-submodules, with the following command
+First, download the project
 
 ```shell
-git clone --recurse-submodules https://github.com/DanielContreras/Invaders && cd Invaders
-```
-
-If you cloned the repository without `recurse-submodules` you can run
-
-```shell
-git submodule init && git submodule update
+git clone https://github.com/DanielContreras/Invaders && cd Invaders
 ```
 
 ## Building and Running on Linux

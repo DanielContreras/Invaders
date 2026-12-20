@@ -16,8 +16,6 @@ jobs:
     steps:
       - name: Check out the code (with submodules)
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
 
       - name: Install SDL2 libraries
         run: |

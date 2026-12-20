@@ -1,10 +1,10 @@
 #ifndef GRAVITY_H_
 #define GRAVITY_H_
 
-#include <Eigen/Eigen>
+#include "math/vec2.h"
 
 struct Gravity {
-  Eigen::Vector3f force;
+  Vec2 force;
 };
 
 #endif // GRAVITY_H_

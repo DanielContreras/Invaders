@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Replaced Eigen with a small `Vec2` type, and components are now 2D ([#51](https://github.com/DanielContreras/Invaders/issues/51))
 - Raised the CMake minimum version to 3.16 and moved to target-based CMake ([#1](https://github.com/DanielContreras/Invaders/pull/1), [#4](https://github.com/DanielContreras/Invaders/pull/4))
 - Find SDL2 and its extensions through their official CMake packages ([#5](https://github.com/DanielContreras/Invaders/pull/5))
 - Download spdlog with FetchContent instead of vendoring it ([#8](https://github.com/DanielContreras/Invaders/pull/8))
@@ -34,5 +35,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+- The Eigen submodule ([#51](https://github.com/DanielContreras/Invaders/issues/51))
 - Platform-specific SDL include blocks ([#6](https://github.com/DanielContreras/Invaders/pull/6))
 - The vendored SDL2 CMake find modules ([#5](https://github.com/DanielContreras/Invaders/pull/5))

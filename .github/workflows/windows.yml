@@ -19,8 +19,6 @@ jobs:
     steps:
       - name: Check out the code (with submodules)
         uses: actions/checkout@v7
-        with:
-          submodules: recursive
 
       - name: Set up vcpkg
         shell: pwsh

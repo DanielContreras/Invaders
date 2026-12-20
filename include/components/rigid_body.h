@@ -1,11 +1,11 @@
 #ifndef RIGID_BODY_H_
 #define RIGID_BODY_H_
 
-#include <Eigen/Eigen>
+#include "math/vec2.h"
 
 struct RigidBody {
-  Eigen::Vector3f velocity;
-  Eigen::Vector3f acceleration;
+  Vec2 velocity;
+  Vec2 acceleration;
 };
 
 #endif // RIGID_BODY_H_

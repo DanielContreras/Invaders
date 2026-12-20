@@ -44,8 +44,6 @@ add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_20)
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
-# SYSTEM: don't show warnings from inside third-party Eigen headers
-target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE dep/Eigen)
 
 # Log calls below this level are compiled out: debug and up in Debug builds, info and up otherwise
 target_compile_definitions(${PROJECT_NAME} PRIVATE
