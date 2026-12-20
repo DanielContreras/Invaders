@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Windows build through a vcpkg manifest and CMake presets ([#11](https://github.com/DanielContreras/Invaders/pull/11))
+- Linux and Windows CI builds on every pull request, with warnings treated as errors ([#9](https://github.com/DanielContreras/Invaders/pull/9), [#12](https://github.com/DanielContreras/Invaders/pull/12), [#13](https://github.com/DanielContreras/Invaders/pull/13), [#15](https://github.com/DanielContreras/Invaders/pull/15))
+- clang-format configuration ([#3](https://github.com/DanielContreras/Invaders/pull/3))
+- `SDLWrap::Error`, thrown when SDL fails to initialize or load something ([#16](https://github.com/DanielContreras/Invaders/pull/16))
+- Log file (`invaders.log`), source file and line in log messages, and a run-time log level through `SPDLOG_LEVEL` ([#17](https://github.com/DanielContreras/Invaders/pull/17))
+- `Coordinator::make_signature` ([#19](https://github.com/DanielContreras/Invaders/pull/19))
+
+### Changed
+
+- Raised the CMake minimum version to 3.16 and moved to target-based CMake ([#1](https://github.com/DanielContreras/Invaders/pull/1), [#4](https://github.com/DanielContreras/Invaders/pull/4))
+- Find SDL2 and its extensions through their official CMake packages ([#5](https://github.com/DanielContreras/Invaders/pull/5))
+- Download spdlog with FetchContent instead of vendoring it ([#8](https://github.com/DanielContreras/Invaders/pull/8))
+- SDL wrappers own their resources with `std::unique_ptr` and can no longer be copied ([#14](https://github.com/DanielContreras/Invaders/pull/14))
+- Logging uses spdlog's default logger, and the `CORE_*` macros are now `LOG_*` ([#17](https://github.com/DanielContreras/Invaders/pull/17))
+- Systems are registered together with their signature, and the ECS uses `std::type_index` keys and `unique_ptr` ownership ([#19](https://github.com/DanielContreras/Invaders/pull/19))
+- Expanded the README build instructions for Arch, Ubuntu and Windows ([#2](https://github.com/DanielContreras/Invaders/pull/2), [#10](https://github.com/DanielContreras/Invaders/pull/10))
+
+### Fixed
+
+- Memory leaks and double frees in the SDL wrappers, and SDL_ttf never shutting down ([#14](https://github.com/DanielContreras/Invaders/pull/14))
+- `ComponentArray` reading an uninitialized size on its first insert ([#19](https://github.com/DanielContreras/Invaders/pull/19))
+- Compiler warnings under `-Wall -Wextra -Wpedantic -Wshadow` ([#7](https://github.com/DanielContreras/Invaders/pull/7))
+- False errors in headers when using clangd ([#18](https://github.com/DanielContreras/Invaders/pull/18))
+
+### Removed
+
+- Platform-specific SDL include blocks ([#6](https://github.com/DanielContreras/Invaders/pull/6))
+- The vendored SDL2 CMake find modules ([#5](https://github.com/DanielContreras/Invaders/pull/5))
