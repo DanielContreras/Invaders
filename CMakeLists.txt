@@ -27,6 +27,10 @@ FetchContent_Declare(
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(spdlog)
 
+# Keep spdlog's own sources out of compile_commands.json, so clangd only borrows
+# compile flags from project files when it opens a header
+set_target_properties(spdlog PROPERTIES EXPORT_COMPILE_COMMANDS OFF)
+
 # Put the executable in build/bin
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
