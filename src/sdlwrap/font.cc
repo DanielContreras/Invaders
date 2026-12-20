@@ -28,14 +28,14 @@ Font& Font::set_style(int style) {
   return *this;
 }
 
-Surface Font::render_text_solid(const std::string& text, SDL_Color fg) {
+Surface Font::render_text_solid(const std::string& text, SDL_Color fg) const {
   SDL_Surface* surface = TTF_RenderText_Solid(font_.get(), text.c_str(), fg);
   if (surface == nullptr)
     throw Error("TTF_RenderText_Solid failed");
   return Surface(surface);
 }
 
-Surface Font::render_text_blended(const std::string& text, SDL_Color fg) {
+Surface Font::render_text_blended(const std::string& text, SDL_Color fg) const {
   SDL_Surface* surface = TTF_RenderText_Blended(font_.get(), text.c_str(), fg);
   if (surface == nullptr)
     throw Error("TTF_RenderText_Blended failed");

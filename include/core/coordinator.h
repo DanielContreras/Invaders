@@ -7,6 +7,8 @@
 #include "core/types.h"
 #include "log.h"
 
+namespace invaders {
+
 // The one interface the game uses: keeps entities, components, and systems in sync
 class Coordinator {
 public:
@@ -83,5 +85,7 @@ private:
   EntityManager entity_manager_;
   SystemManager system_manager_;
 };
+
+} // namespace invaders
 
 #endif // COORDINATOR_H_

@@ -3,9 +3,13 @@
 
 #include "math/vec2.h"
 
+namespace invaders {
+
 struct RigidBody {
   Vec2 velocity;
   Vec2 acceleration;
 };
+
+} // namespace invaders
 
 #endif // RIGID_BODY_H_

@@ -7,6 +7,8 @@
 
 #include "types.h"
 
+namespace invaders {
+
 class EntityManager {
 public:
   EntityManager() {
@@ -39,7 +41,7 @@ public:
     signatures_[entity] = signature;
   }
 
-  Signature get_signature(Entity entity) {
+  Signature get_signature(Entity entity) const {
     assert(entity < max_entities && "Entity out of range");
 
     return signatures_[entity];
@@ -50,5 +52,7 @@ private:
   std::array<Signature, max_entities> signatures_{};
   uint32_t living_entity_count{};
 };
+
+} // namespace invaders
 
 #endif // ENTITY_MANAGER_H_

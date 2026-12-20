@@ -19,8 +19,8 @@ public:
   TTF_Font* get_font() const;
   int get_style() const;
   Font& set_style(int style = TTF_STYLE_NORMAL);
-  Surface render_text_solid(const std::string& text, SDL_Color fg);
-  Surface render_text_blended(const std::string& text, SDL_Color fg);
+  Surface render_text_solid(const std::string& text, SDL_Color fg) const;
+  Surface render_text_blended(const std::string& text, SDL_Color fg) const;
 
 private:
   UniquePtr<TTF_Font, TTF_CloseFont> font_;

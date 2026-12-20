@@ -5,10 +5,10 @@
 
 namespace utils {
 
-const int width = 224 * 4;
-const int height = 256 * 4;
-const int screen_fps = 60;
-const int screen_tick_per_frame = 1000 / screen_fps;
+constexpr int width = 224 * 4;
+constexpr int height = 256 * 4;
+constexpr int screen_fps = 60;
+constexpr int screen_tick_per_frame = 1000 / screen_fps;
 
 class LTimer {
 public:
@@ -19,10 +19,10 @@ public:
   void pause();
   void unpause();
 
-  uint32_t get_ticks();
+  uint32_t get_ticks() const;
 
-  bool is_started();
-  bool is_paused();
+  bool is_started() const;
+  bool is_paused() const;
 
 private:
   uint32_t start_ticks_;

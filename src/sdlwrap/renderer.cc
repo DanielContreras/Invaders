@@ -21,7 +21,7 @@ Renderer& Renderer::clear() {
   return *this;
 }
 
-Renderer& Renderer::copy(Texture& texture, const SDL_Rect& src, const SDL_Rect& dst) {
+Renderer& Renderer::copy(const Texture& texture, const SDL_Rect& src, const SDL_Rect& dst) {
   if (SDL_RenderCopy(renderer_.get(), texture.get_texture(), &src, &dst) != 0) {
     LOG_ERROR("Failed to render. Error: {}", SDL_GetError());
     // TODO: Should throw an exception here and not allow application to continue running
@@ -29,7 +29,7 @@ Renderer& Renderer::copy(Texture& texture, const SDL_Rect& src, const SDL_Rect& 
   return *this;
 }
 
-Renderer& Renderer::copy(Texture& texture) {
+Renderer& Renderer::copy(const Texture& texture) {
   if (SDL_RenderCopy(renderer_.get(), texture.get_texture(), nullptr, nullptr) != 0) {
     LOG_ERROR("Failed to render. Error: {}", SDL_GetError());
     // TODO: Should throw an exception here and not allow application to continue running

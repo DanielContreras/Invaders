@@ -17,8 +17,8 @@ public:
   SDL_Renderer* get_renderer() const;
 
   Renderer& clear();
-  Renderer& copy(Texture& texture, const SDL_Rect& src, const SDL_Rect& dst);
-  Renderer& copy(Texture& texture);
+  Renderer& copy(const Texture& texture, const SDL_Rect& src, const SDL_Rect& dst);
+  Renderer& copy(const Texture& texture);
   Renderer& present();
 
 private:

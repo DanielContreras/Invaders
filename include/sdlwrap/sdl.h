@@ -7,7 +7,7 @@ namespace SDLWrap {
 
 class SDL {
 public:
-  SDL(uint32_t flags);
+  explicit SDL(uint32_t flags);
   ~SDL();
 
   // Initializes and shuts down SDL itself, so there must only ever be one

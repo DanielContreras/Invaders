@@ -7,6 +7,8 @@
 
 #include "core/types.h"
 
+namespace invaders {
+
 class IComponentArray {
 public:
   virtual ~IComponentArray() = default;
@@ -67,5 +69,7 @@ private:
   // Number of live components. Everything at index size_ and above is unused.
   size_t size_ = 0;
 };
+
+} // namespace invaders
 
 #endif // COMPONENT_ARRAY_H_
