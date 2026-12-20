@@ -21,7 +21,7 @@ public:
     // Add this component type to the component type map
     component_types_.insert({type, next_component_type_});
     // Create a ComponentArray pointer and add it to the component arrays map
-    component_arrays_.insert({type, std::make_shared<ComponentArray<T>>()});
+    component_arrays_.insert({type, std::make_unique<ComponentArray<T>>()});
     // Increment the value so that the next component registered will be different
     ++next_component_type_;
   }
@@ -49,7 +49,7 @@ public:
   template <typename T>
   T& get_component(Entity entity) {
     // Get a reference to a component from the array for an entity
-    return get_component_array<T>()->get_data(entity);
+    return get_component_array<T>().get_data(entity);
   }
 
   void entity_destroyed(Entity entity) {
@@ -62,7 +62,7 @@ public:
 
 private:
   std::unordered_map<std::type_index, ComponentType> component_types_{};
-  std::unordered_map<std::type_index, std::shared_ptr<IComponentArray>> component_arrays_{};
+  std::unordered_map<std::type_index, std::unique_ptr<IComponentArray>> component_arrays_{};
   ComponentType next_component_type_ = 0;
 
   template <typename T>

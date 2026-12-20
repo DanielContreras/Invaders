@@ -21,12 +21,6 @@ void Game::init() {
   render_system_ = &coordinator_.register_system<RenderSystem>(
     coordinator_.make_signature<Transform, Renderable>());
   render_system_->init();
-
-  std::vector<Entity> entities(max_entities);
-
-  for (auto& entity : entities) {
-    entity = coordinator_.create_entity();
-  }
 }
 
 void Game::handle_events(SDL_Event& event) {

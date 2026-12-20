@@ -64,6 +64,7 @@ private:
   std::array<T, max_entities> component_array_;
   std::unordered_map<Entity, size_t> entity_to_index_map_;
   std::unordered_map<size_t, Entity> index_to_entity_map_;
+  // Number of live components. Everything at index size_ and above is unused.
   size_t size_ = 0;
 };
 

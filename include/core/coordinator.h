@@ -70,6 +70,7 @@ public:
     return system_manager_.register_system<T>(signature);
   }
 
+  // Builds a signature from component types: make_signature<Transform, Renderable>()
   template <typename... Components>
   Signature make_signature() const {
     Signature signature;

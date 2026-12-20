@@ -22,6 +22,7 @@ public:
 private:
   bool is_running_ = true;
   Coordinator coordinator_;
+  // Owned by coordinator_, which outlives every use of this pointer
   RenderSystem* render_system_ = nullptr;
 };
 
