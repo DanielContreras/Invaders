@@ -1,92 +1,87 @@
 #ifndef COORDINATOR_H_
 #define COORDINATOR_H_
 
-#include <memory>
-
 #include "core/component_manager.h"
 #include "core/entity_manager.h"
 #include "core/system_manager.h"
+#include "core/types.h"
 #include "log.h"
-#include "types.h"
 
+// The one interface the game uses: keeps entities, components, and systems in sync
 class Coordinator {
 public:
-  void init() {
-    // Create pointers to each manager
-    component_manager_ = std::make_unique<ComponentManager>();
-    entity_manager_ = std::make_unique<EntityManager>();
-    system_manager_ = std::make_unique<SystemManager>();
-    LOG_DEBUG("Coordinator successfully initialized");
-  }
-
+  Coordinator() { LOG_DEBUG("Coordinator successfully initialized"); }
   Entity create_entity() {
     LOG_TRACE("Entity created");
-    return entity_manager_->create_entity();
+    return entity_manager_.create_entity();
   }
 
   void destroy_entity(Entity entity) {
     LOG_TRACE("Entity destroyed");
-    entity_manager_->destroy_entity(entity);
-    component_manager_->entity_destroyed(entity);
-    system_manager_->entity_destroyed(entity);
+    entity_manager_.destroy_entity(entity);
+    component_manager_.entity_destroyed(entity);
+    system_manager_.entity_destroyed(entity);
   }
 
   template <typename T>
   void register_component() {
-    component_manager_->register_component<T>();
+    component_manager_.register_component<T>();
     LOG_DEBUG("Component Registered");
   }
 
   template <typename T>
   void add_component(Entity entity, T component) {
-    component_manager_->add_component<T>(entity, component);
+    component_manager_.add_component<T>(entity, component);
 
-    auto signature = entity_manager_->get_signature(entity);
-    signature.set(component_manager_->get_component_type<T>(), true);
-    entity_manager_->set_signature(entity, signature);
+    auto signature = entity_manager_.get_signature(entity);
+    signature.set(component_manager_.get_component_type<T>(), true);
+    entity_manager_.set_signature(entity, signature);
 
-    system_manager_->entity_signature_changed(entity, signature);
+    system_manager_.entity_signature_changed(entity, signature);
     LOG_TRACE("Component added");
   }
 
   template <typename T>
   void remove_component(Entity entity) {
-    component_manager_->remove_component<T>(entity);
+    component_manager_.remove_component<T>(entity);
 
-    auto signature = entity_manager_->get_signature(entity);
-    signature.set(component_manager_->get_component_type<T>(), false);
-    entity_manager_->set_signature(entity, signature);
+    auto signature = entity_manager_.get_signature(entity);
+    signature.set(component_manager_.get_component_type<T>(), false);
+    entity_manager_.set_signature(entity, signature);
 
-    system_manager_->entity_signature_changed(entity, signature);
+    system_manager_.entity_signature_changed(entity, signature);
     LOG_TRACE("Component removed");
   }
 
   template <typename T>
   T& get_component(Entity entity) {
-    return component_manager_->get_component<T>(entity);
+    return component_manager_.get_component<T>(entity);
   }
 
   template <typename T>
-  ComponentType get_component_type() {
-    return component_manager_->get_component_type<T>();
+  ComponentType get_component_type() const {
+    return component_manager_.get_component_type<T>();
   }
 
+  // The Coordinator owns the system; the returned reference stays valid as long as it does
   template <typename T>
-  std::shared_ptr<T> register_system() {
+  T& register_system(Signature signature) {
     LOG_DEBUG("System registered");
-    return system_manager_->register_system<T>();
+    return system_manager_.register_system<T>(signature);
   }
 
-  template <typename T>
-  void set_system_signature(Signature signature) {
-    system_manager_->set_signature<T>(signature);
-    LOG_DEBUG("System signature set");
+  // Builds a signature from component types: make_signature<Transform, Renderable>()
+  template <typename... Components>
+  Signature make_signature() const {
+    Signature signature;
+    (signature.set(get_component_type<Components>()), ...);
+    return signature;
   }
 
 private:
-  std::unique_ptr<ComponentManager> component_manager_;
-  std::unique_ptr<EntityManager> entity_manager_;
-  std::unique_ptr<SystemManager> system_manager_;
+  ComponentManager component_manager_;
+  EntityManager entity_manager_;
+  SystemManager system_manager_;
 };
 
 #endif // COORDINATOR_H_

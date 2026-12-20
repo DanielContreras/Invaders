@@ -3,11 +3,9 @@
 
 #include <Eigen/Eigen>
 
-using namespace Eigen;
-
 struct RigidBody {
-  Vector3f velocity;
-  Vector3f acceleration;
+  Eigen::Vector3f velocity;
+  Eigen::Vector3f acceleration;
 };
 
 #endif // RIGID_BODY_H_

@@ -18,7 +18,7 @@ class ComponentArray : public IComponentArray {
 public:
   void insert_data(Entity entity, T component) {
     assert(entity_to_index_map_.find(entity) == entity_to_index_map_.end() &&
-           "Component added to same enttiy more than once.");
+           "Component added to same entity more than once.");
 
     // Note(daniel): put new entry at end
     size_t new_index = size_;
@@ -50,9 +50,7 @@ public:
 
   T& get_data(Entity entity) {
     assert(entity_to_index_map_.find(entity) != entity_to_index_map_.end() &&
-
            "Retrieving non-existent component");
-
     return component_array_[entity_to_index_map_[entity]];
   }
 
@@ -66,7 +64,8 @@ private:
   std::array<T, max_entities> component_array_;
   std::unordered_map<Entity, size_t> entity_to_index_map_;
   std::unordered_map<size_t, Entity> index_to_entity_map_;
-  size_t size_;
+  // Number of live components. Everything at index size_ and above is unused.
+  size_t size_ = 0;
 };
 
 #endif // COMPONENT_ARRAY_H_
