@@ -3,10 +3,8 @@
 
 #include <Eigen/Eigen>
 
-using namespace Eigen;
-
 struct Gravity {
-  Vector3f force;
+  Eigen::Vector3f force;
 };
 
 #endif // GRAVITY_H_

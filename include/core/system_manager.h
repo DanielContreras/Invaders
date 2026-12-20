@@ -3,6 +3,7 @@
 
 #include <cassert>
 #include <memory>
+#include <typeindex>
 #include <unordered_map>
 
 #include "core/system.h"
@@ -10,62 +11,45 @@
 
 class SystemManager {
 public:
+  // A system is registered together with its signature, so it can never be
+  // matched against entities while its signature is still empty
   template <typename T>
-  std::shared_ptr<T> register_system() {
-    const char* type_name = typeid(T).name();
+  T& register_system(Signature signature) {
+    const std::type_index type = typeid(T);
 
-    assert(systems_.find(type_name) == systems_.end() && "Registering system more than once.");
+    assert(systems_.find(type) == systems_.end() && "Registering system more than once.");
 
-    // Create a pointer to the system and return it so it can be used externally
-    auto system = std::make_shared<T>();
-    systems_.insert({type_name, system});
-    return system;
-  }
-
-  template <typename T>
-  void set_signature(Signature signature) {
-    const char* type_name = typeid(T).name();
-
-    assert(systems_.find(type_name) != systems_.end() && "System used before registered.");
-
-    // Set the signature for this system
-    signatures_.insert({type_name, signature});
+    auto system = std::make_unique<T>();
+    T& ref = *system;
+    systems_.insert({type, Entry{std::move(system), signature}});
+    return ref;
   }
 
   void entity_destroyed(Entity entity) {
-    // Erase a destroyed entity from all system lists
-    // mEntities is a set so no check needed
-    for (auto const& pair : systems_) {
-      auto const& system = pair.second;
-
-      system->entities_.erase(entity);
+    // entities_ is a set, so erasing a missing entity is fine
+    for (auto& [type, entry] : systems_) {
+      entry.system->entities_.erase(entity);
     }
   }
 
   void entity_signature_changed(Entity entity, Signature entity_signature) {
-    // Notify each system that an entity's signature changed
-    for (auto const& pair : systems_) {
-      auto const& type = pair.first;
-      auto const& system = pair.second;
-      auto const& system_signature = signatures_[type];
-
-      // Entity signature matches system signature - insert into set
-      if ((entity_signature & system_signature) == system_signature) {
-        system->entities_.insert(entity);
-      }
-      // Entity signature does not match system signature - erase from set
-      else {
-        system->entities_.erase(entity);
+    for (auto& [type, entry] : systems_) {
+      // The entity has at least every component the system needs
+      if ((entity_signature & entry.signature) == entry.signature) {
+        entry.system->entities_.insert(entity);
+      } else {
+        entry.system->entities_.erase(entity);
       }
     }
   }
 
 private:
-  // Map from system type string pointer to a signature
-  std::unordered_map<const char*, Signature> signatures_{};
+  struct Entry {
+    std::unique_ptr<System> system;
+    Signature signature;
+  };
 
-  // Map from system type string pointer to a system pointer
-  std::unordered_map<const char*, std::shared_ptr<System>> systems_{};
+  std::unordered_map<std::type_index, Entry> systems_;
 };
 
 #endif // SYSTEM_MANAGER_H_

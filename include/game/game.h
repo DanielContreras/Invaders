@@ -1,8 +1,6 @@
 #ifndef GAME_H_
 #define GAME_H_
 
-#include <memory>
-
 #include "core/coordinator.h"
 #include "sdlwrap/renderer.h"
 #include "systems/render_system.h"
@@ -24,7 +22,7 @@ public:
 private:
   bool is_running_ = true;
   Coordinator coordinator_;
-  std::shared_ptr<RenderSystem> render_system_;
+  RenderSystem* render_system_ = nullptr;
 };
 
 #endif // GAME_H_

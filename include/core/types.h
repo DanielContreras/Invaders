@@ -4,6 +4,9 @@
 #include <bitset>
 #include <cstdint>
 
+// The ECS in core/ is based on Austin Morlan's "A Simple Entity Component System" (2019):
+// https://austinmorlan.com/posts/entity_component_system/
+
 using Entity = std::uint32_t;
 const Entity max_entities = 100;
 using ComponentType = std::uint8_t;

@@ -1,7 +1,5 @@
 #include "game/game.h"
 
-#include <vector>
-
 #include "components/gravity.h"
 #include "components/renderable.h"
 #include "components/rigid_body.h"
@@ -15,20 +13,13 @@ Game::Game() { LOG_DEBUG("Game initialized"); }
 Game::~Game() { LOG_DEBUG("Game destroyed"); }
 
 void Game::init() {
-  coordinator_.init();
-
   coordinator_.register_component<Gravity>();
   coordinator_.register_component<RigidBody>();
-  coordinator_.register_component<Transforms>();
+  coordinator_.register_component<Transform>();
   coordinator_.register_component<Renderable>();
 
-  render_system_ = coordinator_.register_system<RenderSystem>();
-  {
-    Signature signature;
-    signature.set(coordinator_.get_component_type<Renderable>());
-    signature.set(coordinator_.get_component_type<Transforms>());
-    coordinator_.set_system_signature<RenderSystem>(signature);
-  }
+  render_system_ = &coordinator_.register_system<RenderSystem>(
+    coordinator_.make_signature<Transform, Renderable>());
   render_system_->init();
 
   std::vector<Entity> entities(max_entities);

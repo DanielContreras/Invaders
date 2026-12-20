@@ -3,12 +3,10 @@
 
 #include <Eigen/Eigen>
 
-using namespace Eigen;
-
-struct Transforms {
-  Vector3f position;
-  Vector3f rotation;
-  Vector3f scale;
+struct Transform {
+  Eigen::Vector3f position;
+  Eigen::Vector3f rotation;
+  Eigen::Vector3f scale;
 };
 
 #endif // TRANSFORM_H_
