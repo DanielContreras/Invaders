@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `.git-blame-ignore-revs`, so `git blame` skips the formatting-only commit ([#44](https://github.com/DanielContreras/Invaders/issues/44))
+
 ### Changed
 
 - Each CMake preset builds into its own folder under `build/`, and a `.clangd` file points clangd at the Debug build ([#45](https://github.com/DanielContreras/Invaders/issues/45))
