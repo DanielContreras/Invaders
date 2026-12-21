@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-21
+
 ### Added
 
 - The player's ship is drawn near the bottom of the screen: `Renderable` holds a texture and source rectangle, and `RenderSystem` draws every entity that has one ([#41](https://github.com/DanielContreras/Invaders/issues/41))
@@ -43,3 +45,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Eigen submodule ([#51](https://github.com/DanielContreras/Invaders/issues/51))
 - Platform-specific SDL include blocks ([#6](https://github.com/DanielContreras/Invaders/pull/6))
 - The vendored SDL2 CMake find modules ([#5](https://github.com/DanielContreras/Invaders/pull/5))
+
+[Unreleased]: https://github.com/DanielContreras/Invaders/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/DanielContreras/Invaders/releases/tag/v0.1.0

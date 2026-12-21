@@ -2,6 +2,7 @@
 
 [![Linux](https://github.com/DanielContreras/Invaders/actions/workflows/linux.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/linux.yml)
 [![Windows](https://github.com/DanielContreras/Invaders/actions/workflows/windows.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/windows.yml)
+[![Release](https://img.shields.io/github/v/release/DanielContreras/Invaders)](https://github.com/DanielContreras/Invaders/releases/latest)
 
 A Space Invaders-like game written in C++. For this project we use [SDL2](https://www.libsdl.org/) to handle the platform layer functions, such as audio and input. SDL2 will also handle the animations and rendering of the application. Using SDL2 allows the application to be built cross-platform with relative ease. We also use [spdlog](https://github.com/gabime/spdlog) for logging.
 
