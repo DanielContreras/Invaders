@@ -1,5 +1,5 @@
-# Unit tests for the parts of the game that don't need a window: the ECS and the math types
-add_executable(tests ecs_test.cc vec2_test.cc printers.h)
+# Unit tests for the parts of the game that don't need a window
+add_executable(tests ecs_test.cc frame_stats_test.cc vec2_test.cc printers.h)
 
 target_compile_features(tests PRIVATE cxx_std_20)
 

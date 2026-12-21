@@ -1,7 +1,10 @@
+#include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <exception>
-#include <string>
+#include <thread>
 
+#include "core/frame_stats.h"
 #include "game/game.h"
 #include "log.h"
 #include "sdlwrap/sdlwrap.h"
@@ -21,28 +24,39 @@ int main(int /*argc*/, char* /*argv*/[]) {
 
     SDL_Event event;
 
-    utils::LTimer fps_timer;
-    utils::LTimer cap_timer;
-    int counted_frames = 0;
-    fps_timer.start();
+    // steady_clock never jumps backwards, unlike the wall clock, so it's the one to time frames
+    // with
+    using Clock = std::chrono::steady_clock;
+    // Both report on the same frame, about once a second
+    invaders::FrameStats frame_stats(utils::screen_fps);
+    invaders::FrameStats work_stats(utils::screen_fps);
+    auto previous = Clock::now();
 
     while (game.is_running()) {
-      cap_timer.start();
+      const auto frame_start = Clock::now();
+      const auto frame_time = frame_start - previous;
+      previous = frame_start;
+
       game.handle_events(event);
 
-      // fps calculation
-      int avg_fps = static_cast<int>(counted_frames / (fps_timer.get_ticks() / 1000.f));
-      if (avg_fps > 2000000)
-        avg_fps = 0;
+      // Seconds since the last frame, capped so a long pause (a breakpoint, dragging the
+      // window) doesn't make everything jump forward at once
+      const float dt = std::min(std::chrono::duration<float>(frame_time).count(), utils::max_dt);
+      game.update(dt);
 
-      game.update(0.0f);
+      // Frame time includes the sleep below, so it shows the frame rate. Work time stops here,
+      // so it shows what the frame actually cost
+      const auto work_time = Clock::now() - frame_start;
+      const auto frame_report = frame_stats.add(frame_time);
+      const auto work_report = work_stats.add(work_time);
+      if (frame_report && work_report) {
+        LOG_DEBUG("Frame {:.2f} ms (worst {:.2f}), work {:.3f} ms (worst {:.3f})",
+                  frame_report->average.count(), frame_report->worst.count(),
+                  work_report->average.count(), work_report->worst.count());
+      }
 
-      ++counted_frames;
-
-      // If frame finishes early
-      int frame_ticks = cap_timer.get_ticks();
-      if (frame_ticks < utils::screen_tick_per_frame)
-        SDL_Delay(utils::screen_tick_per_frame - frame_ticks);
+      // Sleep for whatever is left of this frame, so the loop doesn't keep a CPU core at 100%
+      std::this_thread::sleep_until(frame_start + utils::target_frame_time);
     }
   } catch (const std::exception& e) {
     LOG_CRITICAL("{}", e.what());
