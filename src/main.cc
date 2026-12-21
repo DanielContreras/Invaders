@@ -27,7 +27,9 @@ int main(int /*argc*/, char* /*argv*/[]) {
     // steady_clock never jumps backwards, unlike the wall clock, so it's the one to time frames
     // with
     using Clock = std::chrono::steady_clock;
-    invaders::FrameStats frame_stats;
+    // Both report on the same frame, about once a second
+    invaders::FrameStats frame_stats(utils::screen_fps);
+    invaders::FrameStats work_stats(utils::screen_fps);
     auto previous = Clock::now();
 
     while (game.is_running()) {
@@ -42,15 +44,20 @@ int main(int /*argc*/, char* /*argv*/[]) {
       const float dt = std::min(std::chrono::duration<float>(frame_time).count(), utils::max_dt);
       game.update(dt);
 
-      if (const auto report = frame_stats.add(frame_time)) {
-        LOG_DEBUG("Frame time: average {:.2f} ms, worst {:.2f} ms", report->average.count(),
-                  report->worst.count());
+      // Frame time includes the sleep below, so it shows the frame rate. Work time stops here,
+      // so it shows what the frame actually cost
+      const auto work_time = Clock::now() - frame_start;
+      const auto frame_report = frame_stats.add(frame_time);
+      const auto work_report = work_stats.add(work_time);
+      if (frame_report && work_report) {
+        LOG_DEBUG("Frame {:.2f} ms (worst {:.2f}), work {:.3f} ms (worst {:.3f})",
+                  frame_report->average.count(), frame_report->worst.count(),
+                  work_report->average.count(), work_report->worst.count());
       }
 
       // Sleep for whatever is left of this frame, so the loop doesn't keep a CPU core at 100%
       std::this_thread::sleep_until(frame_start + utils::target_frame_time);
     }
-
   } catch (const std::exception& e) {
     LOG_CRITICAL("{}", e.what());
     return EXIT_FAILURE;

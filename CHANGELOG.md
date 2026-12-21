@@ -18,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- The game loop passes the real frame time to `update` and logs the average and worst frame time every second ([#40](https://github.com/DanielContreras/Invaders/issues/40))
+- The game loop passes the real frame time to `update` and logs the average and worst frame time and work time every second ([#40](https://github.com/DanielContreras/Invaders/issues/40))
 - Game code lives in an `invaders` namespace, read-only member functions are `const`, and compile-time constants are `constexpr` ([#38](https://github.com/DanielContreras/Invaders/issues/38))
 - Replaced Eigen with a small `Vec2` type, and components are now 2D ([#51](https://github.com/DanielContreras/Invaders/issues/51))
 - Raised the CMake minimum version to 3.16 and moved to target-based CMake ([#1](https://github.com/DanielContreras/Invaders/pull/1), [#4](https://github.com/DanielContreras/Invaders/pull/4))

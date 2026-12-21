@@ -7,8 +7,8 @@
 using namespace std::chrono_literals;
 using invaders::FrameStats;
 
-TEST_CASE("FrameStats reports once the interval has passed", "[frame_stats]") {
-  FrameStats stats(100ms);
+TEST_CASE("FrameStats reports every frames_per_report frames", "[frame_stats]") {
+  FrameStats stats(4);
 
   REQUIRE_FALSE(stats.add(10ms));
   REQUIRE_FALSE(stats.add(30ms));
@@ -22,7 +22,8 @@ TEST_CASE("FrameStats reports once the interval has passed", "[frame_stats]") {
 }
 
 TEST_CASE("FrameStats starts over after each report", "[frame_stats]") {
-  FrameStats stats(100ms);
+  FrameStats stats(2);
+  REQUIRE_FALSE(stats.add(150ms));
   REQUIRE(stats.add(150ms));
 
   REQUIRE_FALSE(stats.add(50ms));
