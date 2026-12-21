@@ -1,0 +1,6 @@
+# Commits that only reformat code, so `git blame` skips them and shows the real change.
+# GitHub's blame view reads this file automatically. For the git command line, run once:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Apply clang-format to all sources (#3)
+e57672ae4661c41224d2b3438b3de600bb2c6a8a
