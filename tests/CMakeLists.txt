@@ -9,8 +9,9 @@ target_compile_options(tests PRIVATE
   "$<$<CXX_COMPILER_ID:MSVC>:/W4;/permissive->"
   "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic;-Wshadow>")
 
-# Catch2WithMain supplies main(), so test files only contain test cases
-target_link_libraries(tests PRIVATE Catch2::Catch2WithMain spdlog::spdlog)
+# Catch2WithMain supplies main(), so test files only contain test cases. SDL2 is for its headers:
+# components use SDL types like SDL_Rect, but the tests never open a window
+target_link_libraries(tests PRIVATE Catch2::Catch2WithMain spdlog::spdlog SDL2::SDL2)
 
 # Register every TEST_CASE with CTest, so `ctest` runs and reports each one separately
 include(Catch)

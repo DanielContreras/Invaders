@@ -7,10 +7,11 @@
 #include "core/types.h"
 #include "log.h"
 #include "systems/render_system.h"
+#include "utils.h"
 
 namespace invaders {
 
-Game::Game() { LOG_DEBUG("Game initialized"); }
+Game::Game(SDLWrap::Renderer& renderer) : renderer_(renderer) { LOG_DEBUG("Game initialized"); }
 
 Game::~Game() { LOG_DEBUG("Game destroyed"); }
 
@@ -22,7 +23,11 @@ void Game::init() {
 
   render_system_ = &coordinator_.register_system<RenderSystem>(
     coordinator_.make_signature<Transform, Renderable>());
-  render_system_->init();
+
+  // Paths are relative to the repo root, where `--target run` starts the game
+  player_texture_.load_from_file(renderer_, "res/txrs/si/player.png");
+
+  create_player();
 }
 
 void Game::handle_events(SDL_Event& event) {
@@ -33,6 +38,22 @@ void Game::handle_events(SDL_Event& event) {
   }
 }
 
-void Game::update(float dt) { render_system_->update(dt); }
+// Nothing moves yet: systems that change components each frame will run here
+void Game::update([[maybe_unused]] float dt) {}
+
+void Game::render() { render_system_->render(coordinator_, renderer_); }
+
+void Game::create_player() {
+  // player.png holds three 11x8 frames: the ship first, then two explosion frames
+  constexpr SDL_Rect ship{0, 0, 11, 8};
+  constexpr float scale = utils::pixel_scale;
+
+  const Entity player = coordinator_.create_entity();
+  // Centered, near the bottom of the screen
+  coordinator_.add_component(
+    player, Transform{.position = {(utils::width - ship.w * scale) / 2, utils::height - 32 * scale},
+                      .scale = {scale, scale}});
+  coordinator_.add_component(player, Renderable{.texture = &player_texture_, .source = ship});
+}
 
 } // namespace invaders

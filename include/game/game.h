@@ -4,27 +4,39 @@
 #include <SDL.h>
 
 #include "core/coordinator.h"
+#include "sdlwrap/texture.h"
 #include "systems/render_system.h"
+
+namespace SDLWrap {
+class Renderer;
+} // namespace SDLWrap
 
 namespace invaders {
 
 class Game {
 public:
-  Game();
+  explicit Game(SDLWrap::Renderer& renderer);
   ~Game();
 
+  // Loads the textures and creates the starting entities
   void init();
-
   void handle_events(SDL_Event& event);
   void update(float dt);
+  void render();
 
   bool is_running() const { return is_running_; }
 
 private:
+  void create_player();
+
   bool is_running_ = true;
+  // Not owned: main() creates the renderer before the game and destroys it after
+  SDLWrap::Renderer& renderer_;
   Coordinator coordinator_;
   // Owned by coordinator_, which outlives every use of this pointer
   RenderSystem* render_system_ = nullptr;
+  // Declared after coordinator_, so it's destroyed before the entities that point to it
+  SDLWrap::Texture player_texture_;
 };
 
 } // namespace invaders
