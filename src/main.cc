@@ -19,7 +19,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
     LOG_INFO("Window refresh rate: {}", window.get_refresh_rate());
     SDLWrap::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
 
-    invaders::Game game;
+    invaders::Game game(renderer);
     game.init();
 
     SDL_Event event;
@@ -43,6 +43,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
       // window) doesn't make everything jump forward at once
       const float dt = std::min(std::chrono::duration<float>(frame_time).count(), utils::max_dt);
       game.update(dt);
+      game.render();
 
       // Frame time includes the sleep below, so it shows the frame rate. Work time stops here,
       // so it shows what the frame actually cost

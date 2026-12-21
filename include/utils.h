@@ -5,8 +5,10 @@
 
 namespace utils {
 
-constexpr int width = 224 * 4;
-constexpr int height = 256 * 4;
+// The original screen is 224x256 pixels; each of its pixels is drawn as a pixel_scale-sized square
+constexpr int pixel_scale = 4;
+constexpr int width = 224 * pixel_scale;
+constexpr int height = 256 * pixel_scale;
 
 constexpr int screen_fps = 60;
 // How long one frame lasts at screen_fps: about 16.7 ms
