@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Each CMake preset builds into its own folder under `build/`, and a `.clangd` file points clangd at the Debug build ([#45](https://github.com/DanielContreras/Invaders/issues/45))
+
 ## [0.1.0] - 2026-12-21
 
 ### Added
