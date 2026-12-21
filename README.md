@@ -76,6 +76,8 @@ After building, this creates an executable that can be found in the `build/bin/`
 
 Or build and run in one step with `cmake --build build --target run`.
 
+To run the unit tests after building, use `ctest --test-dir build` (or `ctest --preset linux`). They use [Catch2](https://github.com/catchorg/Catch2), which CMake downloads the first time you configure.
+
 ## Building and Running on Windows
 
 Install [Visual Studio 2022 or newer](https://visualstudio.microsoft.com/) with the "Desktop development with C++" workload. It includes CMake and [vcpkg](https://vcpkg.io/), which installs the SDL2 libraries listed in `vcpkg.json` automatically the first time you configure.
@@ -94,6 +96,8 @@ After building, the executable is in `build\bin\Debug\` (or `build\bin\Release\`
 ```shell
 .\build\bin\Debug\Invaders.exe
 ```
+
+To run the unit tests after building, use `ctest --preset windows`.
 
 You can also open the project folder in Visual Studio or VS Code, pick the `windows` preset, and build from there. If you use a standalone vcpkg instead of the one bundled with Visual Studio, set the `VCPKG_ROOT` environment variable to its folder first.
 
