@@ -1,0 +1,4 @@
+# Each CMake preset builds into its own folder (build/linux, build/linux-release, ...),
+# so tell clangd which one to read compile flags from: the Debug build
+CompileFlags:
+  CompilationDatabase: build/linux

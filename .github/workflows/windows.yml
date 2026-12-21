@@ -42,4 +42,4 @@ jobs:
         run: cmake --build --preset windows-release
 
       - name: Test
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build/windows -C Release --output-on-failure

@@ -61,7 +61,7 @@ And then to build the project we run
 cmake --build build/
 ```
 
-You can also use the CMake presets: `cmake --preset linux` and `cmake --build --preset linux` (or `linux-release`).
+You can also use the CMake presets: `cmake --preset linux` and `cmake --build --preset linux` (or `linux-release`). Each preset builds into its own folder, `build/linux/` or `build/linux-release/`, so switching between Debug and Release doesn't rebuild everything. The `.clangd` file points clangd at `build/linux/`, so configure that preset once for editor support.
 
 Similarly, if you need to clean the build files you can run
 
@@ -92,10 +92,10 @@ cmake --build --preset windows
 
 The first configure takes a while because vcpkg builds the SDL2 libraries; later builds reuse them. For an optimized build use `cmake --build --preset windows-release`.
 
-After building, the executable is in `build\bin\Debug\` (or `build\bin\Release\`). You can run it with
+After building, the executable is in `build\windows\bin\Debug\` (or `build\windows\bin\Release\`). You can run it with
 
 ```shell
-.\build\bin\Debug\Invaders.exe
+.\build\windows\bin\Debug\Invaders.exe
 ```
 
 To run the unit tests after building, use `ctest --preset windows`.
