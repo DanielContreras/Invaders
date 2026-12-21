@@ -67,6 +67,21 @@ if(TARGET SDL2::SDL2main)
   target_link_libraries(${PROJECT_NAME} PRIVATE SDL2::SDL2main)
 endif()
 
+# Tests: on by default, turn off with -DINVADERS_BUILD_TESTS=OFF
+option(INVADERS_BUILD_TESTS "Build the unit tests" ON)
+if(INVADERS_BUILD_TESTS)
+  FetchContent_Declare(
+    Catch2
+    GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+    GIT_TAG v3.16.1
+    GIT_SHALLOW TRUE)
+  FetchContent_MakeAvailable(Catch2)
+  set_target_properties(Catch2 Catch2WithMain PROPERTIES EXPORT_COMPILE_COMMANDS OFF)
+
+  enable_testing()
+  add_subdirectory(tests)
+endif()
+
 # `cmake --build build --target run` builds the game, then runs it from the repo root
 add_custom_target(run
   COMMAND $<TARGET_FILE:${PROJECT_NAME}>

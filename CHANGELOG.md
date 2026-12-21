@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Unit tests for the ECS and `Vec2` with Catch2, run by `ctest` and in CI ([#39](https://github.com/DanielContreras/Invaders/issues/39))
 - Windows build through a vcpkg manifest and CMake presets ([#11](https://github.com/DanielContreras/Invaders/pull/11))
 - Linux and Windows CI builds on every pull request, with warnings treated as errors ([#9](https://github.com/DanielContreras/Invaders/pull/9), [#12](https://github.com/DanielContreras/Invaders/pull/12), [#13](https://github.com/DanielContreras/Invaders/pull/13), [#15](https://github.com/DanielContreras/Invaders/pull/15))
 - clang-format configuration ([#3](https://github.com/DanielContreras/Invaders/pull/3))
