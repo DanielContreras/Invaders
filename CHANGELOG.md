@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Keyboard input: the arrow keys or A/D move and Space fires, read once per frame into an `InputState` ([#58](https://github.com/DanielContreras/Invaders/issues/58))
 - `.git-blame-ignore-revs`, so `git blame` skips the formatting-only commit ([#44](https://github.com/DanielContreras/Invaders/issues/44))
 
 ### Changed

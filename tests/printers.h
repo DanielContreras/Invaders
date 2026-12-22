@@ -6,6 +6,7 @@
 
 #include <catch2/catch_tostring.hpp>
 
+#include "game/input.h"
 #include "math/vec2.h"
 
 // Teaches Catch2 how to print our types, so a failed check shows {11, 9.5} instead of {?}.
@@ -15,6 +16,13 @@ template <>
 struct Catch::StringMaker<invaders::Vec2> {
   static std::string convert(const invaders::Vec2& v) {
     return std::format("{{{}, {}}}", v.x, v.y);
+  }
+};
+
+template <>
+struct Catch::StringMaker<invaders::InputState> {
+  static std::string convert(const invaders::InputState& input) {
+    return std::format("{{left {}, right {}, fire {}}}", input.left, input.right, input.fire);
   }
 };
 
