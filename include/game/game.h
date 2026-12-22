@@ -4,6 +4,7 @@
 #include <SDL.h>
 
 #include "core/coordinator.h"
+#include "game/input.h"
 #include "sdlwrap/texture.h"
 #include "systems/render_system.h"
 
@@ -30,6 +31,8 @@ private:
   void create_player();
 
   bool is_running_ = true;
+  // What the player is holding down, read once per frame in handle_events
+  InputState input_;
   // Not owned: main() creates the renderer before the game and destroys it after
   SDLWrap::Renderer& renderer_;
   Coordinator coordinator_;

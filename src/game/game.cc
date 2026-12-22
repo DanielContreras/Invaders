@@ -36,6 +36,12 @@ void Game::handle_events(SDL_Event& event) {
       is_running_ = false;
     }
   }
+  // SDL_PollEvent keeps SDL's keyboard state up to date, so read it once all events are handled
+  const InputState input = read_input(SDL_GetKeyboardState(nullptr));
+  if (input != input_) {
+    LOG_DEBUG("Input: left {}, right {}, fire {}", input.left, input.right, input.fire);
+  }
+  input_ = input;
 }
 
 // Nothing moves yet: systems that change components each frame will run here
