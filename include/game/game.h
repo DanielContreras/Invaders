@@ -8,6 +8,7 @@
 #include "sdlwrap/texture.h"
 #include "systems/bounds_system.h"
 #include "systems/movement_system.h"
+#include "systems/player_bullet_system.h"
 #include "systems/player_system.h"
 #include "systems/render_system.h"
 
@@ -32,6 +33,8 @@ public:
 
 private:
   void create_player();
+  // Creates a bullet just above the player
+  void fire_bullet();
 
   bool is_running_ = true;
   // What the player is holding down, read once per frame in handle_events
@@ -42,10 +45,14 @@ private:
   // Owned by coordinator_, which outlives every use of these pointers
   BoundsSystem* bounds_system_ = nullptr;
   MovementSystem* movement_system_ = nullptr;
+  PlayerBulletSystem* player_bullet_system_ = nullptr;
   PlayerSystem* player_system_ = nullptr;
   RenderSystem* render_system_ = nullptr;
   // Declared after coordinator_, so it's destroyed before the entities that point to it
   SDLWrap::Texture player_texture_;
+  SDLWrap::Texture projectile_texture_;
+  // Set by create_player
+  Entity player_ = 0;
 };
 
 } // namespace invaders

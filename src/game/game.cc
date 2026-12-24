@@ -3,6 +3,7 @@
 #include "components/bounds.h"
 #include "components/gravity.h"
 #include "components/player.h"
+#include "components/player_bullet.h"
 #include "components/renderable.h"
 #include "components/rigid_body.h"
 #include "components/transform.h"
@@ -10,6 +11,7 @@
 #include "log.h"
 #include "systems/bounds_system.h"
 #include "systems/movement_system.h"
+#include "systems/player_bullet_system.h"
 #include "systems/player_system.h"
 #include "systems/render_system.h"
 #include "utils.h"
@@ -24,6 +26,7 @@ void Game::init() {
   coordinator_.register_component<Bounds>();
   coordinator_.register_component<Gravity>();
   coordinator_.register_component<Player>();
+  coordinator_.register_component<PlayerBullet>();
   coordinator_.register_component<RigidBody>();
   coordinator_.register_component<Transform>();
   coordinator_.register_component<Renderable>();
@@ -32,6 +35,8 @@ void Game::init() {
     &coordinator_.register_system<BoundsSystem>(coordinator_.make_signature<Transform, Bounds>());
   movement_system_ = &coordinator_.register_system<MovementSystem>(
     coordinator_.make_signature<Transform, RigidBody>());
+  player_bullet_system_ = &coordinator_.register_system<PlayerBulletSystem>(
+    coordinator_.make_signature<PlayerBullet, Transform, Renderable>());
   player_system_ =
     &coordinator_.register_system<PlayerSystem>(coordinator_.make_signature<Player, RigidBody>());
   render_system_ = &coordinator_.register_system<RenderSystem>(
@@ -39,6 +44,7 @@ void Game::init() {
 
   // Paths are relative to the repo root, where `--target run` starts the game
   player_texture_.load_from_file(renderer_, "res/txrs/si/player.png");
+  projectile_texture_.load_from_file(renderer_, "res/txrs/si/projectile.png");
 
   create_player();
 }
@@ -63,6 +69,11 @@ void Game::update(float dt) {
   player_system_->update(coordinator_, input_);
   movement_system_->update(coordinator_, dt);
   bounds_system_->update(coordinator_);
+
+  // Last, so the bullet starts from where the ship ends up this frame
+  if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_)) {
+    fire_bullet();
+  }
 }
 
 void Game::render() { render_system_->render(coordinator_, renderer_); }
@@ -77,6 +88,7 @@ void Game::create_player() {
   constexpr float max_x = utils::width - ship.w * scale;
 
   const Entity player = coordinator_.create_entity();
+  player_ = player;
 
   // Centered, near the bottom of the screen
   coordinator_.add_component(player, Transform{.position = {max_x / 2, utils::height - 32 * scale},
@@ -86,6 +98,28 @@ void Game::create_player() {
   coordinator_.add_component(player, RigidBody{});
   coordinator_.add_component(player, Player{.speed = speed});
   coordinator_.add_component(player, Bounds{.min_x = 0, .max_x = max_x});
+}
+
+void Game::fire_bullet() {
+  // A 1x4 slice of the solid block at the top left of projectile.png
+  constexpr SDL_Rect sprite{1, 0, 1, 4};
+  constexpr float scale = utils::pixel_scale;
+  // 240 of the original screen's pixels per second: four times as fast as the ship
+  constexpr float speed = 240 * scale;
+
+  const Vec2 ship_position = coordinator_.get_component<Transform>(player_).position;
+  const SDL_Rect ship = coordinator_.get_component<Renderable>(player_).source;
+
+  // Centered on the ship, with the bullet's bottom touching the ship's top
+  const Vec2 position{ship_position.x + (ship.w - sprite.w) * scale / 2,
+                      ship_position.y - sprite.h * scale};
+
+  const Entity bullet = coordinator_.create_entity();
+  coordinator_.add_component(bullet, Transform{.position = position, .scale = {scale, scale}});
+  coordinator_.add_component(bullet, Renderable{.texture = &projectile_texture_, .source = sprite});
+  // y grows downwards, so up is negative
+  coordinator_.add_component(bullet, RigidBody{.velocity = {0, -speed}});
+  coordinator_.add_component(bullet, PlayerBullet{});
 }
 
 } // namespace invaders
