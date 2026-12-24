@@ -34,6 +34,8 @@ public:
 
 private:
   void create_player();
+  // Creates the whole formation
+  void create_invaders();
   // Creates a bullet just above the player
   void fire_bullet();
 
@@ -51,6 +53,7 @@ private:
   PlayerSystem* player_system_ = nullptr;
   RenderSystem* render_system_ = nullptr;
   // Declared after coordinator_, so it's destroyed before the entities that point to it
+  SDLWrap::Texture invaders_texture_;
   SDLWrap::Texture player_texture_;
   SDLWrap::Texture projectile_texture_;
   // Set by create_player

@@ -3,12 +3,14 @@
 #include "components/bounds.h"
 #include "components/destroy_off_screen.h"
 #include "components/gravity.h"
+#include "components/invader.h"
 #include "components/player.h"
 #include "components/player_bullet.h"
 #include "components/renderable.h"
 #include "components/rigid_body.h"
 #include "components/transform.h"
 #include "core/types.h"
+#include "game/formation.h"
 #include "log.h"
 #include "systems/bounds_system.h"
 #include "systems/movement_system.h"
@@ -28,6 +30,7 @@ void Game::init() {
   coordinator_.register_component<Bounds>();
   coordinator_.register_component<DestroyOffScreen>();
   coordinator_.register_component<Gravity>();
+  coordinator_.register_component<Invader>();
   coordinator_.register_component<Player>();
   coordinator_.register_component<PlayerBullet>();
   coordinator_.register_component<RigidBody>();
@@ -48,10 +51,12 @@ void Game::init() {
     coordinator_.make_signature<Transform, Renderable>());
 
   // Paths are relative to the repo root, where `--target run` starts the game
+  invaders_texture_.load_from_file(renderer_, "res/txrs/si/invaders.png");
   player_texture_.load_from_file(renderer_, "res/txrs/si/player.png");
   projectile_texture_.load_from_file(renderer_, "res/txrs/si/projectile.png");
 
   create_player();
+  create_invaders();
 }
 
 void Game::handle_events(SDL_Event& event) {
@@ -104,6 +109,23 @@ void Game::create_player() {
   coordinator_.add_component(player, RigidBody{});
   coordinator_.add_component(player, Player{.speed = speed});
   coordinator_.add_component(player, Bounds{.min_x = 0, .max_x = max_x});
+}
+
+void Game::create_invaders() {
+  constexpr float scale = utils::pixel_scale;
+
+  for (int row = 0; row < formation::rows; ++row) {
+    const InvaderType type = formation::type_in_row(row);
+
+    for (int column = 0; column < formation::columns; ++column) {
+      const Entity invader = coordinator_.create_entity();
+      coordinator_.add_component(
+        invader, Transform{.position = formation::position(row, column), .scale = {scale, scale}});
+      coordinator_.add_component(
+        invader, Renderable{.texture = &invaders_texture_, .source = formation::sprite(type)});
+      coordinator_.add_component(invader, Invader{.type = type});
+    }
+  }
 }
 
 void Game::fire_bullet() {
