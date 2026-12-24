@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
 ### Added
 
 - The invaders walk: an `Animation` component switches between their two frames with every step of the fleet ([#68](https://github.com/DanielContreras/Invaders/issues/68))
@@ -73,7 +75,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Platform-specific SDL include blocks ([#6](https://github.com/DanielContreras/Invaders/pull/6))
 - The vendored SDL2 CMake find modules ([#5](https://github.com/DanielContreras/Invaders/pull/5))
 
-[Unreleased]: https://github.com/DanielContreras/Invaders/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/DanielContreras/Invaders/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/DanielContreras/Invaders/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/DanielContreras/Invaders/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/DanielContreras/Invaders/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DanielContreras/Invaders/releases/tag/v0.1.0
