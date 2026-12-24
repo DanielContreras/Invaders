@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Bullets are destroyed once they leave the screen, through a `DestroyOffScreen` component that works for any entity ([#64](https://github.com/DanielContreras/Invaders/issues/64))
 - Space fires a bullet from the player's ship, one on screen at a time ([#63](https://github.com/DanielContreras/Invaders/issues/63))
 
 ## [0.2.0] - 2026-12-24

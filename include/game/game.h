@@ -8,6 +8,7 @@
 #include "sdlwrap/texture.h"
 #include "systems/bounds_system.h"
 #include "systems/movement_system.h"
+#include "systems/off_screen_system.h"
 #include "systems/player_bullet_system.h"
 #include "systems/player_system.h"
 #include "systems/render_system.h"
@@ -45,6 +46,7 @@ private:
   // Owned by coordinator_, which outlives every use of these pointers
   BoundsSystem* bounds_system_ = nullptr;
   MovementSystem* movement_system_ = nullptr;
+  OffScreenSystem* off_screen_system_ = nullptr;
   PlayerBulletSystem* player_bullet_system_ = nullptr;
   PlayerSystem* player_system_ = nullptr;
   RenderSystem* render_system_ = nullptr;
