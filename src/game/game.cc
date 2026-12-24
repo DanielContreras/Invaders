@@ -1,5 +1,6 @@
 #include "game/game.h"
 
+#include "components/animation.h"
 #include "components/bounds.h"
 #include "components/destroy_off_screen.h"
 #include "components/gravity.h"
@@ -28,6 +29,7 @@ Game::Game(SDLWrap::Renderer& renderer) : renderer_(renderer) { LOG_DEBUG("Game 
 Game::~Game() { LOG_DEBUG("Game destroyed"); }
 
 void Game::init() {
+  coordinator_.register_component<Animation>();
   coordinator_.register_component<Bounds>();
   coordinator_.register_component<DestroyOffScreen>();
   coordinator_.register_component<Gravity>();
@@ -41,7 +43,7 @@ void Game::init() {
   bounds_system_ =
     &coordinator_.register_system<BoundsSystem>(coordinator_.make_signature<Transform, Bounds>());
   fleet_system_ = &coordinator_.register_system<FleetSystem>(
-    coordinator_.make_signature<Invader, Transform, Renderable>());
+    coordinator_.make_signature<Invader, Animation, Transform, Renderable>());
   movement_system_ = &coordinator_.register_system<MovementSystem>(
     coordinator_.make_signature<Transform, RigidBody>());
   off_screen_system_ = &coordinator_.register_system<OffScreenSystem>(
@@ -127,6 +129,7 @@ void Game::create_invaders() {
         invader, Transform{.position = formation::position(row, column), .scale = {scale, scale}});
       coordinator_.add_component(
         invader, Renderable{.texture = &invaders_texture_, .source = formation::sprite(type)});
+      coordinator_.add_component(invader, Animation{.frame_count = formation::frame_count});
       coordinator_.add_component(invader, Invader{.type = type});
     }
   }

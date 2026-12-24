@@ -17,6 +17,8 @@ constexpr int columns = 11;
 // In the original screen's pixels, like the sprites
 constexpr int sprite_width = 12;
 constexpr int sprite_height = 8;
+// Each type has two frames for its walk, side by side in invaders.png
+constexpr int frame_count = 2;
 // From one invader's left (or top) edge to the next one's
 constexpr int spacing = 16;
 constexpr int top = 64;

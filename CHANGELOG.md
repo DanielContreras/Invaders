@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The invaders walk: an `Animation` component switches between their two frames with every step of the fleet ([#68](https://github.com/DanielContreras/Invaders/issues/68))
 - The fleet marches sideways in steps, drops and turns around at the edges, and speeds up as invaders are destroyed ([#67](https://github.com/DanielContreras/Invaders/issues/67))
 - A formation of 55 invaders in five rows, with squids at the top, crabs in the middle and octopuses at the bottom ([#66](https://github.com/DanielContreras/Invaders/issues/66))
 
