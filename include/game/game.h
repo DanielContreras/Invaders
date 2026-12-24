@@ -7,6 +7,7 @@
 #include "game/input.h"
 #include "sdlwrap/texture.h"
 #include "systems/movement_system.h"
+#include "systems/player_system.h"
 #include "systems/render_system.h"
 
 namespace SDLWrap {
@@ -39,6 +40,7 @@ private:
   Coordinator coordinator_;
   // Owned by coordinator_, which outlives every use of these pointers
   MovementSystem* movement_system_ = nullptr;
+  PlayerSystem* player_system_ = nullptr;
   RenderSystem* render_system_ = nullptr;
   // Declared after coordinator_, so it's destroyed before the entities that point to it
   SDLWrap::Texture player_texture_;

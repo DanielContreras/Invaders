@@ -1,7 +1,9 @@
 # Unit tests for the parts of the game that don't need a window. Game sources that the tests
 # exercise are compiled in directly, like movement_system.cc
-add_executable(tests ecs_test.cc frame_stats_test.cc input_test.cc movement_system_test.cc vec2_test.cc
-  printers.h ${PROJECT_SOURCE_DIR}/src/systems/movement_system.cc)
+add_executable(tests ecs_test.cc frame_stats_test.cc input_test.cc movement_system_test.cc
+  player_system_test.cc vec2_test.cc printers.h
+  ${PROJECT_SOURCE_DIR}/src/systems/movement_system.cc
+  ${PROJECT_SOURCE_DIR}/src/systems/player_system.cc)
 
 target_compile_features(tests PRIVATE cxx_std_20)
 
