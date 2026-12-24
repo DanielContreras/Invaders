@@ -6,6 +6,7 @@
 #include "core/coordinator.h"
 #include "game/input.h"
 #include "sdlwrap/texture.h"
+#include "systems/bounds_system.h"
 #include "systems/movement_system.h"
 #include "systems/player_system.h"
 #include "systems/render_system.h"
@@ -39,6 +40,7 @@ private:
   SDLWrap::Renderer& renderer_;
   Coordinator coordinator_;
   // Owned by coordinator_, which outlives every use of these pointers
+  BoundsSystem* bounds_system_ = nullptr;
   MovementSystem* movement_system_ = nullptr;
   PlayerSystem* player_system_ = nullptr;
   RenderSystem* render_system_ = nullptr;
