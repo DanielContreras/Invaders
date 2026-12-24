@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16...4.0)
-project(Invaders VERSION 0.3.0 LANGUAGES CXX)
+project(Invaders VERSION 0.4.0 LANGUAGES CXX)
 
 # Default to a Debug build when no build type is given (single-config generators only)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
