@@ -13,6 +13,7 @@
 #include "game/formation.h"
 #include "log.h"
 #include "systems/bounds_system.h"
+#include "systems/fleet_system.h"
 #include "systems/movement_system.h"
 #include "systems/off_screen_system.h"
 #include "systems/player_bullet_system.h"
@@ -39,6 +40,8 @@ void Game::init() {
 
   bounds_system_ =
     &coordinator_.register_system<BoundsSystem>(coordinator_.make_signature<Transform, Bounds>());
+  fleet_system_ = &coordinator_.register_system<FleetSystem>(
+    coordinator_.make_signature<Invader, Transform, Renderable>());
   movement_system_ = &coordinator_.register_system<MovementSystem>(
     coordinator_.make_signature<Transform, RigidBody>());
   off_screen_system_ = &coordinator_.register_system<OffScreenSystem>(
@@ -78,6 +81,7 @@ void Game::update(float dt) {
   // back what has to stay on screen and off-screen destroys what has left it
   player_system_->update(coordinator_, input_);
   movement_system_->update(coordinator_, dt);
+  fleet_system_->update(coordinator_, dt);
   bounds_system_->update(coordinator_);
   off_screen_system_->update(coordinator_);
 
