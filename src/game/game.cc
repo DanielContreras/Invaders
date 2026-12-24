@@ -6,6 +6,7 @@
 #include "components/transform.h"
 #include "core/types.h"
 #include "log.h"
+#include "systems/movement_system.h"
 #include "systems/render_system.h"
 #include "utils.h"
 
@@ -21,6 +22,8 @@ void Game::init() {
   coordinator_.register_component<Transform>();
   coordinator_.register_component<Renderable>();
 
+  movement_system_ = &coordinator_.register_system<MovementSystem>(
+    coordinator_.make_signature<Transform, RigidBody>());
   render_system_ = &coordinator_.register_system<RenderSystem>(
     coordinator_.make_signature<Transform, Renderable>());
 
@@ -44,8 +47,7 @@ void Game::handle_events(SDL_Event& event) {
   input_ = input;
 }
 
-// Nothing moves yet: systems that change components each frame will run here
-void Game::update([[maybe_unused]] float dt) {}
+void Game::update(float dt) { movement_system_->update(coordinator_, dt); }
 
 void Game::render() { render_system_->render(coordinator_, renderer_); }
 
@@ -60,6 +62,8 @@ void Game::create_player() {
     player, Transform{.position = {(utils::width - ship.w * scale) / 2, utils::height - 32 * scale},
                       .scale = {scale, scale}});
   coordinator_.add_component(player, Renderable{.texture = &player_texture_, .source = ship});
+  // Standing still for now: steering (#60) sets its velocity from the keyboard
+  coordinator_.add_component(player, RigidBody{});
 }
 
 } // namespace invaders
