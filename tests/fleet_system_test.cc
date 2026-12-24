@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "components/animation.h"
 #include "components/invader.h"
 #include "components/renderable.h"
 #include "components/transform.h"
@@ -23,11 +24,12 @@ struct FleetWorld {
   FleetSystem* fleet = nullptr;
 
   FleetWorld() {
+    coordinator.register_component<Animation>();
     coordinator.register_component<Invader>();
     coordinator.register_component<Renderable>();
     coordinator.register_component<Transform>();
     fleet = &coordinator.register_system<FleetSystem>(
-      coordinator.make_signature<Invader, Transform, Renderable>());
+      coordinator.make_signature<Invader, Animation, Transform, Renderable>());
   }
 
   // 10x8 pixels, drawn at twice its size
@@ -35,6 +37,7 @@ struct FleetWorld {
     const Entity entity = coordinator.create_entity();
     coordinator.add_component(entity, Transform{.position = position, .scale = {2, 2}});
     coordinator.add_component(entity, Renderable{.source = {0, 0, 10, 8}});
+    coordinator.add_component(entity, Animation{.frame_count = 2});
     coordinator.add_component(entity, Invader{});
     return entity;
   }
@@ -112,6 +115,20 @@ TEST_CASE("A long frame takes every step it's worth", "[fleet]") {
   world.fleet->update(world.coordinator, world.fleet->step_interval() * 3.5f);
 
   REQUIRE(world.position(invader) == Vec2{100 + 3 * step, 100});
+}
+
+TEST_CASE("Invaders change frame with every step", "[fleet]") {
+  FleetWorld world;
+  // One step away from the right edge, so the second step is a drop
+  const Entity invader = world.add_invader({utils::width - invader_width - step, 100});
+  const auto& source = world.coordinator.get_component<Renderable>(invader).source;
+
+  world.take_step();
+  REQUIRE(source.x == 10);
+
+  world.take_step();
+  REQUIRE(world.position(invader).y == 100 + drop);
+  REQUIRE(source.x == 0);
 }
 
 TEST_CASE("An empty fleet does nothing", "[fleet]") {

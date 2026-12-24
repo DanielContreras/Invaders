@@ -8,7 +8,8 @@ namespace invaders {
 
 class Coordinator;
 
-// Marches every entity with an Invader, a Transform and a Renderable as one fleet
+// Marches every entity with an Invader, an Animation, a Transform and a Renderable as one fleet.
+// Every step also shows the next frame, which makes them walk
 class FleetSystem : public System {
 public:
   // How far the fleet moves sideways in one step, and down when it turns around

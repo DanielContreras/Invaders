@@ -2,6 +2,7 @@
 
 #include <algorithm>
 
+#include "components/animation.h"
 #include "components/renderable.h"
 #include "components/transform.h"
 #include "core/coordinator.h"
@@ -47,6 +48,9 @@ void FleetSystem::step(Coordinator& coordinator) {
     } else {
       transform.position.x += dx;
     }
+
+    next_frame(coordinator.get_component<Animation>(entity),
+               coordinator.get_component<Renderable>(entity));
   }
 
   if (at_edge) {
