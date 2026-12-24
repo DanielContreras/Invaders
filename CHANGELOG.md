@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The player's ship stops at the left and right edges of the window ([#61](https://github.com/DanielContreras/Invaders/issues/61))
 - The player's ship moves left and right with the keyboard ([#60](https://github.com/DanielContreras/Invaders/issues/60))
 - `MovementSystem`, which moves entities with a `Transform` and a `RigidBody` by their velocity each frame ([#59](https://github.com/DanielContreras/Invaders/issues/59))
 - Keyboard input: the arrow keys or A/D move and Space fires, read once per frame into an `InputState` ([#58](https://github.com/DanielContreras/Invaders/issues/58))
