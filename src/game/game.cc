@@ -1,6 +1,7 @@
 #include "game/game.h"
 
 #include "components/bounds.h"
+#include "components/destroy_off_screen.h"
 #include "components/gravity.h"
 #include "components/player.h"
 #include "components/player_bullet.h"
@@ -11,6 +12,7 @@
 #include "log.h"
 #include "systems/bounds_system.h"
 #include "systems/movement_system.h"
+#include "systems/off_screen_system.h"
 #include "systems/player_bullet_system.h"
 #include "systems/player_system.h"
 #include "systems/render_system.h"
@@ -24,6 +26,7 @@ Game::~Game() { LOG_DEBUG("Game destroyed"); }
 
 void Game::init() {
   coordinator_.register_component<Bounds>();
+  coordinator_.register_component<DestroyOffScreen>();
   coordinator_.register_component<Gravity>();
   coordinator_.register_component<Player>();
   coordinator_.register_component<PlayerBullet>();
@@ -35,6 +38,8 @@ void Game::init() {
     &coordinator_.register_system<BoundsSystem>(coordinator_.make_signature<Transform, Bounds>());
   movement_system_ = &coordinator_.register_system<MovementSystem>(
     coordinator_.make_signature<Transform, RigidBody>());
+  off_screen_system_ = &coordinator_.register_system<OffScreenSystem>(
+    coordinator_.make_signature<DestroyOffScreen, Transform, Renderable>());
   player_bullet_system_ = &coordinator_.register_system<PlayerBulletSystem>(
     coordinator_.make_signature<PlayerBullet, Transform, Renderable>());
   player_system_ =
@@ -64,11 +69,12 @@ void Game::handle_events(SDL_Event& event) {
 }
 
 void Game::update(float dt) {
-  // The order matters: steering sets the velocity, movement applies it, and bounds then pulls
-  // back anything that went too far
+  // The order matters: steering sets the velocity, movement applies it, and then bounds pulls
+  // back what has to stay on screen and off-screen destroys what has left it
   player_system_->update(coordinator_, input_);
   movement_system_->update(coordinator_, dt);
   bounds_system_->update(coordinator_);
+  off_screen_system_->update(coordinator_);
 
   // Last, so the bullet starts from where the ship ends up this frame
   if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_)) {
@@ -120,6 +126,7 @@ void Game::fire_bullet() {
   // y grows downwards, so up is negative
   coordinator_.add_component(bullet, RigidBody{.velocity = {0, -speed}});
   coordinator_.add_component(bullet, PlayerBullet{});
+  coordinator_.add_component(bullet, DestroyOffScreen{});
 }
 
 } // namespace invaders
