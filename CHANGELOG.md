@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- A formation of 55 invaders in five rows, with squids at the top, crabs in the middle and octopuses at the bottom ([#66](https://github.com/DanielContreras/Invaders/issues/66))
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
