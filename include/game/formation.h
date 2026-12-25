@@ -4,6 +4,7 @@
 #include <SDL.h>
 
 #include "components/invader.h"
+#include "math/rect.h"
 #include "math/vec2.h"
 #include "utils.h"
 
@@ -46,6 +47,19 @@ constexpr SDL_Rect sprite(InvaderType type) {
     break;
   }
   return {0, sheet_row * sprite_height, sprite_width, sprite_height};
+}
+
+// The part of the sprite the invader fills. Crabs and squids are narrower than their 12 pixels
+constexpr Rect hitbox(InvaderType type) {
+  switch (type) {
+  case InvaderType::octopus:
+    return {0, 0, 12, sprite_height};
+  case InvaderType::crab:
+    return {0, 0, 11, sprite_height};
+  case InvaderType::squid:
+    return {2, 0, 8, sprite_height};
+  }
+  return {};
 }
 
 // The invader's top-left corner on screen, with the whole formation centered
