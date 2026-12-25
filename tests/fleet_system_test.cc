@@ -138,3 +138,17 @@ TEST_CASE("An empty fleet does nothing", "[fleet]") {
 
   REQUIRE(world.fleet->entities_.empty());
 }
+
+TEST_CASE("The fleet reaches a height once its lowest invader is below it", "[fleet]") {
+  FleetWorld world;
+  world.add_invader({100, 100});
+  // 16 pixels tall on screen, so its bottom edge is at 216
+  const Entity lowest = world.add_invader({100, 200});
+
+  REQUIRE(world.fleet->reached(world.coordinator, 215));
+  // Only touching it doesn't count
+  REQUIRE_FALSE(world.fleet->reached(world.coordinator, 216));
+
+  world.coordinator.destroy_entity(lowest);
+  REQUIRE_FALSE(world.fleet->reached(world.coordinator, 215));
+}
