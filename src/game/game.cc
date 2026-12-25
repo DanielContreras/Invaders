@@ -126,7 +126,8 @@ void Game::create_player() {
   coordinator_.add_component(player, RigidBody{});
   coordinator_.add_component(player, Player{.speed = speed});
   coordinator_.add_component(player, Bounds{.min_x = 0, .max_x = max_x});
-  coordinator_.add_component(player, Collider{{0, 0, ship.w, ship.h}});
+  coordinator_.add_component(
+    player, Collider{{0, 0, static_cast<float>(ship.w), static_cast<float>(ship.h)}});
 }
 
 void Game::create_invaders() {
@@ -167,7 +168,8 @@ void Game::fire_bullet() {
   coordinator_.add_component(bullet, Renderable{.texture = &projectile_texture_, .source = sprite});
   // y grows downwards, so up is negative
   coordinator_.add_component(bullet, RigidBody{.velocity = {0, -speed}});
-  coordinator_.add_component(bullet, Collider{{0, 0, sprite.w, sprite.h}});
+  coordinator_.add_component(
+    bullet, Collider{{0, 0, static_cast<float>(sprite.w), static_cast<float>(sprite.h)}});
   coordinator_.add_component(bullet, PlayerBullet{});
   coordinator_.add_component(bullet, DestroyOffScreen{});
 }
