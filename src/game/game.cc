@@ -102,8 +102,10 @@ void Game::update(float dt) {
   // Everything is where it ends up this frame, so this is the time to look for hits
   handle_collisions();
 
-  // Last, so the bullet starts from where the ship ends up this frame
-  if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_)) {
+  // Last, so the bullet starts from where the ship ends up this frame. Like in the original game,
+  // the next shot also waits for the explosion of the last hit to end
+  if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_) &&
+      lifetime_system_->entities_.empty()) {
     fire_bullet();
   }
 }
