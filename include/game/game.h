@@ -9,6 +9,7 @@
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
 #include "systems/fleet_system.h"
+#include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
 #include "systems/off_screen_system.h"
 #include "systems/player_bullet_system.h"
@@ -40,6 +41,10 @@ private:
   void create_invaders();
   // Creates a bullet just above the player
   void fire_bullet();
+  // Decides what happens to the entities that touch each other
+  void handle_collisions();
+  // Adds the invader's points to the score, and leaves an explosion in its place
+  void destroy_invader(Entity invader);
 
   bool is_running_ = true;
   // What the player is holding down, read once per frame in handle_events
@@ -51,17 +56,20 @@ private:
   BoundsSystem* bounds_system_ = nullptr;
   CollisionSystem* collision_system_ = nullptr;
   FleetSystem* fleet_system_ = nullptr;
+  LifetimeSystem* lifetime_system_ = nullptr;
   MovementSystem* movement_system_ = nullptr;
   OffScreenSystem* off_screen_system_ = nullptr;
   PlayerBulletSystem* player_bullet_system_ = nullptr;
   PlayerSystem* player_system_ = nullptr;
   RenderSystem* render_system_ = nullptr;
   // Declared after coordinator_, so it's destroyed before the entities that point to it
+  SDLWrap::Texture explosion_texture_;
   SDLWrap::Texture invaders_texture_;
   SDLWrap::Texture player_texture_;
   SDLWrap::Texture projectile_texture_;
   // Set by create_player
   Entity player_ = 0;
+  int score_ = 0;
 };
 
 } // namespace invaders

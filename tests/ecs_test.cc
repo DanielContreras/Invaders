@@ -73,3 +73,25 @@ TEST_CASE("The entity pool hands out max_entities unique ids", "[ecs]") {
   REQUIRE(ids.size() == max_entities);
   REQUIRE(*ids.rbegin() < max_entities);
 }
+
+TEST_CASE("has_component says whether an entity has a component", "[ecs]") {
+  Coordinator coordinator;
+  coordinator.register_component<Transform>();
+  coordinator.register_component<RigidBody>();
+
+  const Entity entity = coordinator.create_entity();
+  coordinator.add_component(entity, Transform{});
+
+  REQUIRE(coordinator.has_component<Transform>(entity));
+  REQUIRE_FALSE(coordinator.has_component<RigidBody>(entity));
+
+  SECTION("not after removing it") {
+    coordinator.remove_component<Transform>(entity);
+    REQUIRE_FALSE(coordinator.has_component<Transform>(entity));
+  }
+
+  SECTION("not after destroying the entity") {
+    coordinator.destroy_entity(entity);
+    REQUIRE_FALSE(coordinator.has_component<Transform>(entity));
+  }
+}

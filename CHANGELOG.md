@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Bullets destroy the invaders they hit, with a short explosion and 10, 20 or 30 points for the score ([#71](https://github.com/DanielContreras/Invaders/issues/71))
 - Collision detection: `CollisionSystem` finds which entities with a `Collider` overlap ([#70](https://github.com/DanielContreras/Invaders/issues/70))
 
 ## [0.4.0] - 2026-12-24
