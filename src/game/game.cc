@@ -18,6 +18,7 @@
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
 #include "systems/fleet_system.h"
+#include "systems/invader_fire_system.h"
 #include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
 #include "systems/off_screen_system.h"
@@ -52,6 +53,8 @@ void Game::init() {
     coordinator_.make_signature<Collider, Transform>());
   fleet_system_ = &coordinator_.register_system<FleetSystem>(
     coordinator_.make_signature<Invader, Animation, Transform, Renderable>());
+  invader_fire_system_ = &coordinator_.register_system<InvaderFireSystem>(
+    coordinator_.make_signature<Invader, Transform>());
   lifetime_system_ =
     &coordinator_.register_system<LifetimeSystem>(coordinator_.make_signature<Lifetime>());
   movement_system_ = &coordinator_.register_system<MovementSystem>(
@@ -102,6 +105,11 @@ void Game::update(float dt) {
   // Everything is where it ends up this frame, so this is the time to look for hits
   handle_collisions();
 
+  // After the collisions, so an invader that was just destroyed can't shoot
+  if (const auto shooter = invader_fire_system_->update(coordinator_, dt)) {
+    fire_invader_bullet(*shooter);
+  }
+
   // Last, so the bullet starts from where the ship ends up this frame. Like in the original game,
   // the next shot also waits for the explosion of the last hit to end
   if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_) &&
@@ -150,7 +158,7 @@ void Game::create_invaders() {
         invader, Renderable{.texture = &invaders_texture_, .source = formation::sprite(type)});
       coordinator_.add_component(invader, Collider{formation::hitbox(type)});
       coordinator_.add_component(invader, Animation{.frame_count = formation::frame_count});
-      coordinator_.add_component(invader, Invader{.type = type});
+      coordinator_.add_component(invader, Invader{.type = type, .column = column});
     }
   }
 }
@@ -177,6 +185,26 @@ void Game::fire_bullet() {
   coordinator_.add_component(
     bullet, Collider{{0, 0, static_cast<float>(sprite.w), static_cast<float>(sprite.h)}});
   coordinator_.add_component(bullet, PlayerBullet{});
+  coordinator_.add_component(bullet, DestroyOffScreen{});
+}
+
+void Game::fire_invader_bullet(Entity invader) {
+  // The zigzag in the middle row of projectile.png
+  constexpr SDL_Rect sprite{0, 8, 3, 7};
+  constexpr float scale = utils::pixel_scale;
+  // 80 of the original screen's pixels per second: a third of the player's bullet
+  constexpr float speed = 80 * scale;
+
+  const Vec2 invader_position = coordinator_.get_component<Transform>(invader).position;
+
+  // Centered on the invader, with the bullet's top touching the invader's bottom
+  const Vec2 position{invader_position.x + (formation::sprite_width - sprite.w) * scale / 2,
+                      invader_position.y + formation::sprite_height * scale};
+
+  const Entity bullet = coordinator_.create_entity();
+  coordinator_.add_component(bullet, Transform{.position = position, .scale = {scale, scale}});
+  coordinator_.add_component(bullet, Renderable{.texture = &projectile_texture_, .source = sprite});
+  coordinator_.add_component(bullet, RigidBody{.velocity = {0, speed}});
   coordinator_.add_component(bullet, DestroyOffScreen{});
 }
 

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Invaders shoot back: about once a second, the lowest invader of a random column drops a bullet ([#72](https://github.com/DanielContreras/Invaders/issues/72))
 - The player can only fire again once the explosion of the last hit is gone ([#103](https://github.com/DanielContreras/Invaders/issues/103))
 - Bullets destroy the invaders they hit, with a short explosion and 10, 20 or 30 points for the score ([#71](https://github.com/DanielContreras/Invaders/issues/71))
 - Collision detection: `CollisionSystem` finds which entities with a `Collider` overlap ([#70](https://github.com/DanielContreras/Invaders/issues/70))
