@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Three types of invader bullets, animated as they fall: squiggly, plunger and rolling ([#106](https://github.com/DanielContreras/Invaders/issues/106))
 - Three lives: the ship explodes and comes back when a bullet hits it, and the game ends with no lives left or when the fleet reaches the ship ([#73](https://github.com/DanielContreras/Invaders/issues/73))
 - Invaders shoot back: about once a second, the lowest invader of a random column drops a bullet ([#72](https://github.com/DanielContreras/Invaders/issues/72))
 - The player can only fire again once the explosion of the last hit is gone ([#103](https://github.com/DanielContreras/Invaders/issues/103))
