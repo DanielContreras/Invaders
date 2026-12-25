@@ -9,6 +9,7 @@
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
 #include "systems/fleet_system.h"
+#include "systems/invader_fire_system.h"
 #include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
 #include "systems/off_screen_system.h"
@@ -41,6 +42,8 @@ private:
   void create_invaders();
   // Creates a bullet just above the player
   void fire_bullet();
+  // Creates a bullet just below the invader
+  void fire_invader_bullet(Entity invader);
   // Decides what happens to the entities that touch each other
   void handle_collisions();
   // Adds the invader's points to the score, and leaves an explosion in its place
@@ -56,6 +59,7 @@ private:
   BoundsSystem* bounds_system_ = nullptr;
   CollisionSystem* collision_system_ = nullptr;
   FleetSystem* fleet_system_ = nullptr;
+  InvaderFireSystem* invader_fire_system_ = nullptr;
   LifetimeSystem* lifetime_system_ = nullptr;
   MovementSystem* movement_system_ = nullptr;
   OffScreenSystem* off_screen_system_ = nullptr;

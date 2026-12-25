@@ -12,6 +12,8 @@ enum class InvaderType {
 // Marks an invader, and says which kind it is
 struct Invader {
   InvaderType type = InvaderType::octopus;
+  // Its column in the formation, counting from the left and starting at 0
+  int column = 0;
 };
 
 // What destroying one adds to the score
