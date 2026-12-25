@@ -9,6 +9,7 @@
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
 #include "systems/fleet_system.h"
+#include "systems/invader_bullet_system.h"
 #include "systems/invader_fire_system.h"
 #include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
@@ -46,8 +47,16 @@ private:
   void fire_invader_bullet(Entity invader);
   // Decides what happens to the entities that touch each other
   void handle_collisions();
+  // Does nothing unless the first one is a bullet and the second one is something it can hit
+  void handle_hit(Entity bullet, Entity target);
   // Adds the invader's points to the score, and leaves an explosion in its place
   void destroy_invader(Entity invader);
+  // Takes a life and blows up the ship
+  void lose_life();
+  // Starts the ship's explosion. Everything else stops until it ends
+  void explode_ship();
+  // Animates the explosion. When it ends, the ship comes back, or the game is over
+  void update_ship_explosion(float dt);
 
   bool is_running_ = true;
   // What the player is holding down, read once per frame in handle_events
@@ -59,6 +68,7 @@ private:
   BoundsSystem* bounds_system_ = nullptr;
   CollisionSystem* collision_system_ = nullptr;
   FleetSystem* fleet_system_ = nullptr;
+  InvaderBulletSystem* invader_bullet_system_ = nullptr;
   InvaderFireSystem* invader_fire_system_ = nullptr;
   LifetimeSystem* lifetime_system_ = nullptr;
   MovementSystem* movement_system_ = nullptr;
@@ -74,6 +84,10 @@ private:
   // Set by create_player
   Entity player_ = 0;
   int score_ = 0;
+  int lives_ = 3;
+  // Seconds until the ship's explosion ends, or 0 when it isn't exploding
+  float ship_explosion_left_ = 0.0f;
+  bool is_over_ = false;
 };
 
 } // namespace invaders

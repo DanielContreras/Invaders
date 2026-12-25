@@ -28,6 +28,16 @@ float FleetSystem::step_interval() const {
   return static_cast<float>(entities_.size()) / 60.0f;
 }
 
+bool FleetSystem::reached(Coordinator& coordinator, float y) const {
+  return std::any_of(entities_.begin(), entities_.end(), [&](Entity entity) {
+    const auto& transform = coordinator.get_component<Transform>(entity);
+    const auto& renderable = coordinator.get_component<Renderable>(entity);
+
+    // y grows downwards, so below means larger
+    return transform.position.y + renderable.source.h * transform.scale.y > y;
+  });
+}
+
 void FleetSystem::step(Coordinator& coordinator) {
   const float dx = direction_ * step_size;
 

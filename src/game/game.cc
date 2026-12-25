@@ -6,6 +6,7 @@
 #include "components/destroy_off_screen.h"
 #include "components/gravity.h"
 #include "components/invader.h"
+#include "components/invader_bullet.h"
 #include "components/lifetime.h"
 #include "components/player.h"
 #include "components/player_bullet.h"
@@ -18,6 +19,7 @@
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
 #include "systems/fleet_system.h"
+#include "systems/invader_bullet_system.h"
 #include "systems/invader_fire_system.h"
 #include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
@@ -28,6 +30,17 @@
 #include "utils.h"
 
 namespace invaders {
+
+namespace {
+
+// player.png holds three 11x8 frames: the ship first, then two explosion frames
+constexpr SDL_Rect ship_sprite{0, 0, 11, 8};
+// The furthest right the ship can be with all of it still on screen
+constexpr float ship_max_x = utils::width - static_cast<float>(ship_sprite.w) * utils::pixel_scale;
+// Centered, near the bottom of the screen
+constexpr Vec2 ship_start{ship_max_x / 2, utils::height - 32.0f * utils::pixel_scale};
+
+} // namespace
 
 Game::Game(SDLWrap::Renderer& renderer) : renderer_(renderer) { LOG_DEBUG("Game initialized"); }
 
@@ -40,6 +53,7 @@ void Game::init() {
   coordinator_.register_component<DestroyOffScreen>();
   coordinator_.register_component<Gravity>();
   coordinator_.register_component<Invader>();
+  coordinator_.register_component<InvaderBullet>();
   coordinator_.register_component<Lifetime>();
   coordinator_.register_component<Player>();
   coordinator_.register_component<PlayerBullet>();
@@ -53,6 +67,8 @@ void Game::init() {
     coordinator_.make_signature<Collider, Transform>());
   fleet_system_ = &coordinator_.register_system<FleetSystem>(
     coordinator_.make_signature<Invader, Animation, Transform, Renderable>());
+  invader_bullet_system_ = &coordinator_.register_system<InvaderBulletSystem>(
+    coordinator_.make_signature<InvaderBullet>());
   invader_fire_system_ = &coordinator_.register_system<InvaderFireSystem>(
     coordinator_.make_signature<Invader, Transform>());
   lifetime_system_ =
@@ -93,6 +109,15 @@ void Game::handle_events(SDL_Event& event) {
 }
 
 void Game::update(float dt) {
+  if (is_over_) {
+    return;
+  }
+  // Like in the original game, everything else stops while the ship explodes
+  if (ship_explosion_left_ > 0) {
+    update_ship_explosion(dt);
+    return;
+  }
+
   // The order matters: steering sets the velocity, movement applies it, and then bounds pulls
   // back what has to stay on screen and off-screen destroys what has left it
   player_system_->update(coordinator_, input_);
@@ -104,6 +129,17 @@ void Game::update(float dt) {
 
   // Everything is where it ends up this frame, so this is the time to look for hits
   handle_collisions();
+
+  // The invaders have landed, so it doesn't matter how many lives are left
+  if (fleet_system_->reached(coordinator_, ship_start.y)) {
+    lives_ = 0;
+    explode_ship();
+  }
+
+  // Nobody shoots if the ship was just hit
+  if (ship_explosion_left_ > 0) {
+    return;
+  }
 
   // After the collisions, so an invader that was just destroyed can't shoot
   if (const auto shooter = invader_fire_system_->update(coordinator_, dt)) {
@@ -121,27 +157,22 @@ void Game::update(float dt) {
 void Game::render() { render_system_->render(coordinator_, renderer_); }
 
 void Game::create_player() {
-  // player.png holds three 11x8 frames: the ship first, then two explosion frames
-  constexpr SDL_Rect ship{0, 0, 11, 8};
   constexpr float scale = utils::pixel_scale;
   // 60 of the original screen's pixels per second: one per frame at 60 fps
   constexpr float speed = 60 * scale;
-  // The furthest right the ship can be with all of it still on screen
-  constexpr float max_x = utils::width - ship.w * scale;
 
   const Entity player = coordinator_.create_entity();
   player_ = player;
 
-  // Centered, near the bottom of the screen
-  coordinator_.add_component(player, Transform{.position = {max_x / 2, utils::height - 32 * scale},
-                                               .scale = {scale, scale}});
-  coordinator_.add_component(player, Renderable{.texture = &player_texture_, .source = ship});
+  coordinator_.add_component(player, Transform{.position = ship_start, .scale = {scale, scale}});
+  coordinator_.add_component(player,
+                             Renderable{.texture = &player_texture_, .source = ship_sprite});
   // Starts at rest: PlayerSystem sets the velocity from the keyboard
   coordinator_.add_component(player, RigidBody{});
   coordinator_.add_component(player, Player{.speed = speed});
-  coordinator_.add_component(player, Bounds{.min_x = 0, .max_x = max_x});
+  coordinator_.add_component(player, Bounds{.min_x = 0, .max_x = ship_max_x});
   coordinator_.add_component(
-    player, Collider{{0, 0, static_cast<float>(ship.w), static_cast<float>(ship.h)}});
+    player, Collider{{0, 0, static_cast<float>(ship_sprite.w), static_cast<float>(ship_sprite.h)}});
 }
 
 void Game::create_invaders() {
@@ -205,23 +236,30 @@ void Game::fire_invader_bullet(Entity invader) {
   coordinator_.add_component(bullet, Transform{.position = position, .scale = {scale, scale}});
   coordinator_.add_component(bullet, Renderable{.texture = &projectile_texture_, .source = sprite});
   coordinator_.add_component(bullet, RigidBody{.velocity = {0, speed}});
+  coordinator_.add_component(
+    bullet, Collider{{0, 0, static_cast<float>(sprite.w), static_cast<float>(sprite.h)}});
+  coordinator_.add_component(bullet, InvaderBullet{});
   coordinator_.add_component(bullet, DestroyOffScreen{});
 }
 
 void Game::handle_collisions() {
   for (const Collision& hit : collision_system_->find_collisions(coordinator_)) {
-    // The two can come in either order
-    const bool bullet_first = coordinator_.has_component<PlayerBullet>(hit.first);
-    const Entity bullet = bullet_first ? hit.first : hit.second;
-    const Entity target = bullet_first ? hit.second : hit.first;
+    // The bullet can be either one, so try both ways around
+    handle_hit(hit.first, hit.second);
+    handle_hit(hit.second, hit.first);
+  }
+}
 
-    // An earlier hit in this loop may have destroyed one of them. Then it has no components left,
-    // so this skips it
-    if (coordinator_.has_component<PlayerBullet>(bullet) &&
-        coordinator_.has_component<Invader>(target)) {
-      coordinator_.destroy_entity(bullet);
-      destroy_invader(target);
-    }
+void Game::handle_hit(Entity bullet, Entity target) {
+  // An earlier hit this frame may have destroyed one of them. Then it has no components left, so
+  // neither of these matches
+  if (coordinator_.has_component<PlayerBullet>(bullet) &&
+      coordinator_.has_component<Invader>(target)) {
+    coordinator_.destroy_entity(bullet);
+    destroy_invader(target);
+  } else if (coordinator_.has_component<InvaderBullet>(bullet) &&
+             coordinator_.has_component<Player>(target)) {
+    lose_life();
   }
 }
 
@@ -248,6 +286,42 @@ void Game::destroy_invader(Entity invader) {
   coordinator_.add_component(explosion,
                              Renderable{.texture = &explosion_texture_, .source = sprite});
   coordinator_.add_component(explosion, Lifetime{seconds});
+}
+
+void Game::lose_life() {
+  --lives_;
+  LOG_INFO("Lives: {}", lives_);
+  explode_ship();
+}
+
+void Game::explode_ship() {
+  ship_explosion_left_ = 1.0f;
+  // Also the one that hit, so it can't hit twice, and the ship doesn't come back under another
+  invader_bullet_system_->destroy_all(coordinator_);
+}
+
+void Game::update_ship_explosion(float dt) {
+  // How long each explosion frame shows: 5 frames at 60 fps
+  constexpr float frame_seconds = 5.0f / 60.0f;
+
+  SDL_Rect& source = coordinator_.get_component<Renderable>(player_).source;
+  ship_explosion_left_ -= dt;
+
+  if (ship_explosion_left_ > 0) {
+    // Goes back and forth between 0 and 1. The explosion frames come after the ship
+    const int frame = static_cast<int>(ship_explosion_left_ / frame_seconds) % 2;
+    source.x = (1 + frame) * source.w;
+    return;
+  }
+
+  if (lives_ == 0) {
+    is_over_ = true;
+    LOG_INFO("Game over. Score: {}", score_);
+    return;
+  }
+
+  source = ship_sprite;
+  coordinator_.get_component<Transform>(player_).position = ship_start;
 }
 
 } // namespace invaders

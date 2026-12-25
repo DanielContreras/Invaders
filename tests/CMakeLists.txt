@@ -2,12 +2,13 @@
 # exercise are compiled in directly, like movement_system.cc
 add_executable(tests animation_test.cc bounds_system_test.cc collision_system_test.cc ecs_test.cc
   fleet_system_test.cc formation_test.cc frame_stats_test.cc input_test.cc
-  invader_fire_system_test.cc invader_test.cc lifetime_system_test.cc movement_system_test.cc
-  off_screen_system_test.cc player_bullet_system_test.cc player_system_test.cc rect_test.cc
-  vec2_test.cc printers.h
+  invader_bullet_system_test.cc invader_fire_system_test.cc invader_test.cc
+  lifetime_system_test.cc movement_system_test.cc off_screen_system_test.cc
+  player_bullet_system_test.cc player_system_test.cc rect_test.cc vec2_test.cc printers.h
   ${PROJECT_SOURCE_DIR}/src/systems/bounds_system.cc
   ${PROJECT_SOURCE_DIR}/src/systems/collision_system.cc
   ${PROJECT_SOURCE_DIR}/src/systems/fleet_system.cc
+  ${PROJECT_SOURCE_DIR}/src/systems/invader_bullet_system.cc
   ${PROJECT_SOURCE_DIR}/src/systems/invader_fire_system.cc
   ${PROJECT_SOURCE_DIR}/src/systems/lifetime_system.cc
   ${PROJECT_SOURCE_DIR}/src/systems/movement_system.cc

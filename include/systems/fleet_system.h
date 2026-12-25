@@ -22,6 +22,9 @@ public:
   // Seconds between two steps. Fewer invaders means less time, so the fleet speeds up
   float step_interval() const;
 
+  // Whether any invader's bottom edge is below y
+  bool reached(Coordinator& coordinator, float y) const;
+
 private:
   void step(Coordinator& coordinator);
 
