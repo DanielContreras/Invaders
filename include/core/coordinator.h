@@ -60,6 +60,12 @@ public:
     return component_manager_.get_component<T>(entity);
   }
 
+  // False for a destroyed entity too, as long as its id hasn't been handed out again
+  template <typename T>
+  bool has_component(Entity entity) const {
+    return entity_manager_.get_signature(entity).test(get_component_type<T>());
+  }
+
   template <typename T>
   ComponentType get_component_type() const {
     return component_manager_.get_component_type<T>();

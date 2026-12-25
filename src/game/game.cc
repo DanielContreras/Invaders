@@ -6,6 +6,7 @@
 #include "components/destroy_off_screen.h"
 #include "components/gravity.h"
 #include "components/invader.h"
+#include "components/lifetime.h"
 #include "components/player.h"
 #include "components/player_bullet.h"
 #include "components/renderable.h"
@@ -17,6 +18,7 @@
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
 #include "systems/fleet_system.h"
+#include "systems/lifetime_system.h"
 #include "systems/movement_system.h"
 #include "systems/off_screen_system.h"
 #include "systems/player_bullet_system.h"
@@ -37,6 +39,7 @@ void Game::init() {
   coordinator_.register_component<DestroyOffScreen>();
   coordinator_.register_component<Gravity>();
   coordinator_.register_component<Invader>();
+  coordinator_.register_component<Lifetime>();
   coordinator_.register_component<Player>();
   coordinator_.register_component<PlayerBullet>();
   coordinator_.register_component<RigidBody>();
@@ -49,6 +52,8 @@ void Game::init() {
     coordinator_.make_signature<Collider, Transform>());
   fleet_system_ = &coordinator_.register_system<FleetSystem>(
     coordinator_.make_signature<Invader, Animation, Transform, Renderable>());
+  lifetime_system_ =
+    &coordinator_.register_system<LifetimeSystem>(coordinator_.make_signature<Lifetime>());
   movement_system_ = &coordinator_.register_system<MovementSystem>(
     coordinator_.make_signature<Transform, RigidBody>());
   off_screen_system_ = &coordinator_.register_system<OffScreenSystem>(
@@ -61,6 +66,7 @@ void Game::init() {
     coordinator_.make_signature<Transform, Renderable>());
 
   // Paths are relative to the repo root, where `--target run` starts the game
+  explosion_texture_.load_from_file(renderer_, "res/txrs/si/explosion.png");
   invaders_texture_.load_from_file(renderer_, "res/txrs/si/invaders.png");
   player_texture_.load_from_file(renderer_, "res/txrs/si/player.png");
   projectile_texture_.load_from_file(renderer_, "res/txrs/si/projectile.png");
@@ -91,12 +97,10 @@ void Game::update(float dt) {
   fleet_system_->update(coordinator_, dt);
   bounds_system_->update(coordinator_);
   off_screen_system_->update(coordinator_);
+  lifetime_system_->update(coordinator_, dt);
 
-  // Everything is where it ends up this frame, so this is the time to look for hits. They're only
-  // logged for now. LOG_DEBUG is empty in a Release build, which leaves the variable unused
-  for ([[maybe_unused]] const Collision& hit : collision_system_->find_collisions(coordinator_)) {
-    LOG_DEBUG("Entities {} and {} collide", hit.first, hit.second);
-  }
+  // Everything is where it ends up this frame, so this is the time to look for hits
+  handle_collisions();
 
   // Last, so the bullet starts from where the ship ends up this frame
   if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_)) {
@@ -172,6 +176,48 @@ void Game::fire_bullet() {
     bullet, Collider{{0, 0, static_cast<float>(sprite.w), static_cast<float>(sprite.h)}});
   coordinator_.add_component(bullet, PlayerBullet{});
   coordinator_.add_component(bullet, DestroyOffScreen{});
+}
+
+void Game::handle_collisions() {
+  for (const Collision& hit : collision_system_->find_collisions(coordinator_)) {
+    // The two can come in either order
+    const bool bullet_first = coordinator_.has_component<PlayerBullet>(hit.first);
+    const Entity bullet = bullet_first ? hit.first : hit.second;
+    const Entity target = bullet_first ? hit.second : hit.first;
+
+    // An earlier hit in this loop may have destroyed one of them. Then it has no components left,
+    // so this skips it
+    if (coordinator_.has_component<PlayerBullet>(bullet) &&
+        coordinator_.has_component<Invader>(target)) {
+      coordinator_.destroy_entity(bullet);
+      destroy_invader(target);
+    }
+  }
+}
+
+void Game::destroy_invader(Entity invader) {
+  // All of explosion.png
+  constexpr SDL_Rect sprite{0, 0, 13, 7};
+  constexpr float scale = utils::pixel_scale;
+  // 16 frames at 60 fps, like the original game
+  constexpr float seconds = 16.0f / 60.0f;
+
+  score_ += points(coordinator_.get_component<Invader>(invader).type);
+  LOG_INFO("Score: {}", score_);
+
+  // Read the position before destroying the invader, because its components go with it
+  const Vec2 invader_position = coordinator_.get_component<Transform>(invader).position;
+  coordinator_.destroy_entity(invader);
+
+  // Centered on where the invader was
+  const Vec2 position{invader_position.x + (formation::sprite_width - sprite.w) * scale / 2,
+                      invader_position.y + (formation::sprite_height - sprite.h) * scale / 2};
+
+  const Entity explosion = coordinator_.create_entity();
+  coordinator_.add_component(explosion, Transform{.position = position, .scale = {scale, scale}});
+  coordinator_.add_component(explosion,
+                             Renderable{.texture = &explosion_texture_, .source = sprite});
+  coordinator_.add_component(explosion, Lifetime{seconds});
 }
 
 } // namespace invaders
