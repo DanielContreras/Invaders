@@ -7,6 +7,7 @@
 #include "game/input.h"
 #include "sdlwrap/texture.h"
 #include "systems/bounds_system.h"
+#include "systems/collision_system.h"
 #include "systems/fleet_system.h"
 #include "systems/movement_system.h"
 #include "systems/off_screen_system.h"
@@ -48,6 +49,7 @@ private:
   Coordinator coordinator_;
   // Owned by coordinator_, which outlives every use of these pointers
   BoundsSystem* bounds_system_ = nullptr;
+  CollisionSystem* collision_system_ = nullptr;
   FleetSystem* fleet_system_ = nullptr;
   MovementSystem* movement_system_ = nullptr;
   OffScreenSystem* off_screen_system_ = nullptr;

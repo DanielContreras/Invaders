@@ -2,6 +2,7 @@
 
 #include "components/animation.h"
 #include "components/bounds.h"
+#include "components/collider.h"
 #include "components/destroy_off_screen.h"
 #include "components/gravity.h"
 #include "components/invader.h"
@@ -14,6 +15,7 @@
 #include "game/formation.h"
 #include "log.h"
 #include "systems/bounds_system.h"
+#include "systems/collision_system.h"
 #include "systems/fleet_system.h"
 #include "systems/movement_system.h"
 #include "systems/off_screen_system.h"
@@ -31,6 +33,7 @@ Game::~Game() { LOG_DEBUG("Game destroyed"); }
 void Game::init() {
   coordinator_.register_component<Animation>();
   coordinator_.register_component<Bounds>();
+  coordinator_.register_component<Collider>();
   coordinator_.register_component<DestroyOffScreen>();
   coordinator_.register_component<Gravity>();
   coordinator_.register_component<Invader>();
@@ -42,6 +45,8 @@ void Game::init() {
 
   bounds_system_ =
     &coordinator_.register_system<BoundsSystem>(coordinator_.make_signature<Transform, Bounds>());
+  collision_system_ = &coordinator_.register_system<CollisionSystem>(
+    coordinator_.make_signature<Collider, Transform>());
   fleet_system_ = &coordinator_.register_system<FleetSystem>(
     coordinator_.make_signature<Invader, Animation, Transform, Renderable>());
   movement_system_ = &coordinator_.register_system<MovementSystem>(
@@ -87,6 +92,12 @@ void Game::update(float dt) {
   bounds_system_->update(coordinator_);
   off_screen_system_->update(coordinator_);
 
+  // Everything is where it ends up this frame, so this is the time to look for hits. They're only
+  // logged for now. LOG_DEBUG is empty in a Release build, which leaves the variable unused
+  for ([[maybe_unused]] const Collision& hit : collision_system_->find_collisions(coordinator_)) {
+    LOG_DEBUG("Entities {} and {} collide", hit.first, hit.second);
+  }
+
   // Last, so the bullet starts from where the ship ends up this frame
   if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_)) {
     fire_bullet();
@@ -115,6 +126,7 @@ void Game::create_player() {
   coordinator_.add_component(player, RigidBody{});
   coordinator_.add_component(player, Player{.speed = speed});
   coordinator_.add_component(player, Bounds{.min_x = 0, .max_x = max_x});
+  coordinator_.add_component(player, Collider{{0, 0, ship.w, ship.h}});
 }
 
 void Game::create_invaders() {
@@ -129,6 +141,7 @@ void Game::create_invaders() {
         invader, Transform{.position = formation::position(row, column), .scale = {scale, scale}});
       coordinator_.add_component(
         invader, Renderable{.texture = &invaders_texture_, .source = formation::sprite(type)});
+      coordinator_.add_component(invader, Collider{formation::hitbox(type)});
       coordinator_.add_component(invader, Animation{.frame_count = formation::frame_count});
       coordinator_.add_component(invader, Invader{.type = type});
     }
@@ -154,6 +167,7 @@ void Game::fire_bullet() {
   coordinator_.add_component(bullet, Renderable{.texture = &projectile_texture_, .source = sprite});
   // y grows downwards, so up is negative
   coordinator_.add_component(bullet, RigidBody{.velocity = {0, -speed}});
+  coordinator_.add_component(bullet, Collider{{0, 0, sprite.w, sprite.h}});
   coordinator_.add_component(bullet, PlayerBullet{});
   coordinator_.add_component(bullet, DestroyOffScreen{});
 }

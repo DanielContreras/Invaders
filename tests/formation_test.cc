@@ -35,3 +35,14 @@ TEST_CASE("Invaders are evenly spaced", "[formation]") {
   REQUIRE(formation::position(0, 1) - formation::position(0, 0) == Vec2{step, 0});
   REQUIRE(formation::position(1, 0) - formation::position(0, 0) == Vec2{0, step});
 }
+
+TEST_CASE("Each invader type's hitbox fits inside its sprite", "[formation]") {
+  for (const InvaderType type : {InvaderType::squid, InvaderType::crab, InvaderType::octopus}) {
+    const Rect box = formation::hitbox(type);
+
+    REQUIRE(box.width > 0);
+    REQUIRE(box.x >= 0);
+    REQUIRE(box.x + box.width <= formation::sprite_width);
+    REQUIRE(box.height == formation::sprite_height);
+  }
+}

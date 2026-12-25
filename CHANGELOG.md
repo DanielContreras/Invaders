@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Collision detection: `CollisionSystem` finds which entities with a `Collider` overlap ([#70](https://github.com/DanielContreras/Invaders/issues/70))
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
