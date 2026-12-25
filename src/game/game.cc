@@ -4,6 +4,7 @@
 #include "components/bounds.h"
 #include "components/collider.h"
 #include "components/destroy_off_screen.h"
+#include "components/frame_timer.h"
 #include "components/gravity.h"
 #include "components/invader.h"
 #include "components/invader_bullet.h"
@@ -16,6 +17,7 @@
 #include "core/types.h"
 #include "game/formation.h"
 #include "log.h"
+#include "systems/animation_system.h"
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
 #include "systems/fleet_system.h"
@@ -51,6 +53,7 @@ void Game::init() {
   coordinator_.register_component<Bounds>();
   coordinator_.register_component<Collider>();
   coordinator_.register_component<DestroyOffScreen>();
+  coordinator_.register_component<FrameTimer>();
   coordinator_.register_component<Gravity>();
   coordinator_.register_component<Invader>();
   coordinator_.register_component<InvaderBullet>();
@@ -61,6 +64,8 @@ void Game::init() {
   coordinator_.register_component<Transform>();
   coordinator_.register_component<Renderable>();
 
+  animation_system_ = &coordinator_.register_system<AnimationSystem>(
+    coordinator_.make_signature<Animation, FrameTimer, Renderable>());
   bounds_system_ =
     &coordinator_.register_system<BoundsSystem>(coordinator_.make_signature<Transform, Bounds>());
   collision_system_ = &coordinator_.register_system<CollisionSystem>(
@@ -126,6 +131,7 @@ void Game::update(float dt) {
   bounds_system_->update(coordinator_);
   off_screen_system_->update(coordinator_);
   lifetime_system_->update(coordinator_, dt);
+  animation_system_->update(coordinator_, dt);
 
   // Everything is where it ends up this frame, so this is the time to look for hits
   handle_collisions();
@@ -195,8 +201,8 @@ void Game::create_invaders() {
 }
 
 void Game::fire_bullet() {
-  // A 1x4 slice of the solid block at the top left of projectile.png
-  constexpr SDL_Rect sprite{1, 0, 1, 4};
+  // The top left of projectile.png
+  constexpr SDL_Rect sprite{0, 0, 1, 4};
   constexpr float scale = utils::pixel_scale;
   // 240 of the original screen's pixels per second: four times as fast as the ship
   constexpr float speed = 240 * scale;
@@ -220,11 +226,19 @@ void Game::fire_bullet() {
 }
 
 void Game::fire_invader_bullet(Entity invader) {
-  // The zigzag in the middle row of projectile.png
-  constexpr SDL_Rect sprite{0, 8, 3, 7};
+  // Below the player's bullet, projectile.png has one row per type: squiggly, plunger and rolling.
+  // Each one has four 3x7 frames, side by side
+  constexpr int type_count = 3;
+  constexpr int frame_count = 4;
+  const SDL_Rect sprite{0, 8 + next_invader_bullet_ * 8, 3, 7};
+  // Take turns, so there's always a mix
+  next_invader_bullet_ = (next_invader_bullet_ + 1) % type_count;
+
   constexpr float scale = utils::pixel_scale;
   // 80 of the original screen's pixels per second: a third of the player's bullet
   constexpr float speed = 80 * scale;
+  // How long each picture shows: 3 frames at 60 fps
+  constexpr float seconds_per_frame = 3.0f / 60.0f;
 
   const Vec2 invader_position = coordinator_.get_component<Transform>(invader).position;
 
@@ -238,6 +252,8 @@ void Game::fire_invader_bullet(Entity invader) {
   coordinator_.add_component(bullet, RigidBody{.velocity = {0, speed}});
   coordinator_.add_component(
     bullet, Collider{{0, 0, static_cast<float>(sprite.w), static_cast<float>(sprite.h)}});
+  coordinator_.add_component(bullet, Animation{.frame_count = frame_count});
+  coordinator_.add_component(bullet, FrameTimer{.seconds_per_frame = seconds_per_frame});
   coordinator_.add_component(bullet, InvaderBullet{});
   coordinator_.add_component(bullet, DestroyOffScreen{});
 }

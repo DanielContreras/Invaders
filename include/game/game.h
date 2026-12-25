@@ -6,6 +6,7 @@
 #include "core/coordinator.h"
 #include "game/input.h"
 #include "sdlwrap/texture.h"
+#include "systems/animation_system.h"
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
 #include "systems/fleet_system.h"
@@ -65,6 +66,7 @@ private:
   SDLWrap::Renderer& renderer_;
   Coordinator coordinator_;
   // Owned by coordinator_, which outlives every use of these pointers
+  AnimationSystem* animation_system_ = nullptr;
   BoundsSystem* bounds_system_ = nullptr;
   CollisionSystem* collision_system_ = nullptr;
   FleetSystem* fleet_system_ = nullptr;
@@ -85,6 +87,8 @@ private:
   Entity player_ = 0;
   int score_ = 0;
   int lives_ = 3;
+  // Which of the three invader bullets comes next, counting from 0
+  int next_invader_bullet_ = 0;
   // Seconds until the ship's explosion ends, or 0 when it isn't exploding
   float ship_explosion_left_ = 0.0f;
   bool is_over_ = false;
