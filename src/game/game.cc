@@ -5,7 +5,6 @@
 #include "components/collider.h"
 #include "components/destroy_off_screen.h"
 #include "components/frame_timer.h"
-#include "components/gravity.h"
 #include "components/invader.h"
 #include "components/invader_bullet.h"
 #include "components/lifetime.h"
@@ -54,7 +53,6 @@ void Game::init() {
   coordinator_.register_component<Collider>();
   coordinator_.register_component<DestroyOffScreen>();
   coordinator_.register_component<FrameTimer>();
-  coordinator_.register_component<Gravity>();
   coordinator_.register_component<Invader>();
   coordinator_.register_component<InvaderBullet>();
   coordinator_.register_component<Lifetime>();
