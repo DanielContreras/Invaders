@@ -79,6 +79,22 @@ Or build and run in one step with `cmake --build build --target run`.
 
 To run the unit tests after building, use `ctest --test-dir build` (or `ctest --preset linux`). They use [Catch2](https://github.com/catchorg/Catch2), which CMake downloads the first time you configure.
 
+### Checks
+
+Every PR also runs these two checks. To find memory errors and undefined behavior, build and test with [sanitizers](https://github.com/google/sanitizers):
+
+```shell
+cmake --preset linux-sanitize
+cmake --build --preset linux-sanitize
+ctest --preset linux-sanitize
+```
+
+To format the code, use `clang-format`. CI uses version 23.1.8, and other versions can give slightly different results:
+
+```shell
+git ls-files '*.h' '*.cc' | xargs clang-format -i
+```
+
 ## Building and Running on Windows
 
 Install [Visual Studio 2022 or newer](https://visualstudio.microsoft.com/) with the "Desktop development with C++" workload. It includes CMake and [vcpkg](https://vcpkg.io/), which installs the SDL2 libraries listed in `vcpkg.json` automatically the first time you configure.

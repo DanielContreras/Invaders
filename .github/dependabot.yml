@@ -1,0 +1,11 @@
+version: 2
+updates:
+  # Opens a PR when an action in .github/workflows has a new version
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # One PR for all updates, instead of one for each action
+    groups:
+      actions:
+        patterns: ["*"]
