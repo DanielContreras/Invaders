@@ -3,10 +3,9 @@
 
 namespace invaders {
 
-// Marks the entity the keyboard steers
+/// Marks the entity the keyboard steers.
 struct Player {
-  // How fast it moves while a key is held, in pixels per second
-  float speed = 0.0f;
+  float speed = 0.0f; ///< How fast it moves while a key is held, in window pixels per second.
 };
 
 } // namespace invaders

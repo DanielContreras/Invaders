@@ -3,7 +3,7 @@
 
 namespace invaders {
 
-// Marks a bullet an invader dropped. Like PlayerBullet, it holds no data
+/// Marks a bullet an invader dropped. Like PlayerBullet, it holds no data.
 struct InvaderBullet {};
 
 } // namespace invaders

@@ -3,12 +3,12 @@
 
 namespace invaders {
 
-// Makes an entity's Animation play by itself. The invaders don't have one, because their frame
-// changes when the fleet steps
+/// Makes an entity's Animation play by itself.
+///
+/// Invaders don't have one, because their frame changes when the fleet steps.
 struct FrameTimer {
-  float seconds_per_frame = 0.1f;
-  // Seconds since the last change
-  float elapsed = 0.0f;
+  float seconds_per_frame = 0.1f; ///< How long each frame of the animation shows.
+  float elapsed = 0.0f;           ///< Seconds since the last change.
 };
 
 } // namespace invaders

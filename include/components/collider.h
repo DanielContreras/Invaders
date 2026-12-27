@@ -5,11 +5,12 @@
 
 namespace invaders {
 
-// Lets an entity collide with others
+/// Lets an entity collide with others, using a box on its sprite.
+///
+/// The box is in the sprite's own pixels: {0, 0} is the sprite's top-left corner, and the entity's
+/// scale isn't applied yet.
 struct Collider {
-  // The part of the sprite that can be hit, in the sprite's own pixels: {0, 0} is its top-left
-  // corner, and the entity's scale isn't applied yet
-  Rect box;
+  Rect box; ///< The part of the sprite that can be hit, in sprite pixels.
 };
 
 } // namespace invaders

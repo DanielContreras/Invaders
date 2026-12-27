@@ -25,17 +25,34 @@ class Renderer;
 
 namespace invaders {
 
+/// The whole game: its entities, its systems and its rules.
+///
+/// Call init() once. Then, for every frame, call handle_events(), update() and render(), until
+/// is_running() is false.
 class Game {
 public:
+  /// Prepares an empty game.
+  ///
+  /// @param renderer Draws the game. It isn't owned, so it must outlive the game.
   explicit Game(SDLWrap::Renderer& renderer);
   ~Game();
 
-  // Loads the textures and creates the starting entities
+  /// Loads the textures and creates the starting entities.
+  ///
+  /// @throws SDLWrap::Error If a texture can't be loaded.
   void init();
+  /// Handles everything SDL reports since the last frame, and reads the keyboard.
+  ///
+  /// @param event Where SDL puts each event. What it holds before and after doesn't matter.
   void handle_events(SDL_Event& event);
+  /// Moves the game forward by one frame. After game over, it does nothing.
+  ///
+  /// @param dt The time since the last frame, in seconds.
   void update(float dt);
+  /// Draws the current frame.
   void render();
 
+  /// Whether to keep going. It's false once the player closes the window.
   bool is_running() const { return is_running_; }
 
 private:

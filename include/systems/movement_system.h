@@ -7,10 +7,13 @@ namespace invaders {
 
 class Coordinator;
 
-// Moves every entity that has a Transform and a RigidBody
+/// Moves every entity that has a Transform and a RigidBody.
 class MovementSystem : public System {
 public:
-  // dt is the time since the last frame, in seconds
+  /// Applies the acceleration to the velocity, and then the velocity to the position.
+  ///
+  /// @param coordinator Holds the entities' components.
+  /// @param dt The time since the last frame, in seconds.
   void update(Coordinator& coordinator, float dt) const;
 };
 

@@ -3,20 +3,22 @@
 
 namespace invaders {
 
+/// The kinds of invaders, from the top of the formation to the bottom.
 enum class InvaderType {
   squid,
   crab,
   octopus
 };
 
-// Marks an invader, and says which kind it is
+/// Marks an invader, and says which kind it is.
 struct Invader {
-  InvaderType type = InvaderType::octopus;
-  // Its column in the formation, counting from the left and starting at 0
-  int column = 0;
+  InvaderType type = InvaderType::octopus; ///< Decides its sprite, its hitbox and its points.
+  int column = 0; ///< Its column in the formation, counting from the left and starting at 0.
 };
 
-// What destroying one adds to the score
+/// How many points an invader is worth.
+///
+/// The higher a kind starts in the formation, the more it's worth.
 constexpr int points(InvaderType type) {
   switch (type) {
   case InvaderType::squid:

@@ -7,10 +7,13 @@ namespace invaders {
 
 class Coordinator;
 
-// Counts down every Lifetime, and destroys the entities whose time is up
+/// Destroys the entities whose Lifetime is up.
 class LifetimeSystem : public System {
 public:
-  // dt is the time since the last frame, in seconds
+  /// Counts down every Lifetime, and destroys the entities that have none left.
+  ///
+  /// @param coordinator Holds the entities' components.
+  /// @param dt The time since the last frame, in seconds.
   void update(Coordinator& coordinator, float dt) const;
 };
 

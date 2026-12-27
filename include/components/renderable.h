@@ -9,12 +9,12 @@ class Texture;
 
 namespace invaders {
 
-// What the render system needs to draw an entity: which texture, and which part of it
+/// What RenderSystem needs to draw an entity: which texture, and which part of it.
+///
+/// The texture isn't owned, so it must outlive every entity that draws it.
 struct Renderable {
-  // Not owned: the texture must outlive every entity that draws it
-  const SDLWrap::Texture* texture = nullptr;
-  // The sprite's rectangle inside the texture, in pixels
-  SDL_Rect source{};
+  const SDLWrap::Texture* texture = nullptr; ///< The image with the sprite. It must be set.
+  SDL_Rect source{}; ///< The sprite's rectangle inside the texture, in texture pixels.
 };
 
 } // namespace invaders

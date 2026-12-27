@@ -11,18 +11,25 @@ namespace invaders {
 
 class Coordinator;
 
-// Decides when the invaders shoot, and which one does. Works on every entity with an Invader and
-// a Transform
+/// Decides when the invaders shoot, and which one does.
+///
+/// It works on every entity with an Invader and a Transform. It doesn't create the bullet: that's
+/// up to the caller.
 class InvaderFireSystem : public System {
 public:
-  // Seconds between two shots
+  /// Seconds between two shots.
   static constexpr float interval = 1.0f;
 
-  // The invader that shoots this frame, or nothing if it isn't time yet or none are left. dt is
-  // the time since the last frame, in seconds
+  /// Picks an invader if it's time for a shot.
+  ///
+  /// @param coordinator Holds the invaders' components.
+  /// @param dt The time since the last frame, in seconds.
+  /// @return The invader that shoots this frame, or nothing if it isn't time yet or none are left.
   std::optional<Entity> update(Coordinator& coordinator, float dt);
 
-  // The lowest invader of each column. The others would hit the ones below them
+  /// Finds the invaders that can shoot: the lowest one of each column.
+  ///
+  /// The others would hit the ones below them.
   std::vector<Entity> lowest_invaders(Coordinator& coordinator) const;
 
 private:
