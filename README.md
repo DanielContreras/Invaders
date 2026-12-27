@@ -117,7 +117,8 @@ Open `build/linux/docs/html/index.html` in a browser to read it. On Windows, use
 
 - Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the [SIL Open Font License](res/fonts/PressStart2P-OFL.txt)
 - Sound effects: made for this game
+- Sprites: closely based on Taito's *Space Invaders* (1978)
 
 ## License
 
-This project is licensed under the MIT License, except for the font - See the [License](LICENSE) file for details.
+This project is licensed under the MIT License, except for the font and the sprites - See the [License](LICENSE) file for details.

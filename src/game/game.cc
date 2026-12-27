@@ -88,10 +88,10 @@ void Game::init() {
     coordinator_.make_signature<Transform, Renderable>());
 
   // Paths are relative to the repo root, where `--target run` starts the game
-  explosion_texture_.load_from_file(renderer_, "res/txrs/si/explosion.png");
-  invaders_texture_.load_from_file(renderer_, "res/txrs/si/invaders.png");
-  player_texture_.load_from_file(renderer_, "res/txrs/si/player.png");
-  projectile_texture_.load_from_file(renderer_, "res/txrs/si/projectile.png");
+  explosion_texture_.load_from_file(renderer_, "res/txrs/explosion.png");
+  invaders_texture_.load_from_file(renderer_, "res/txrs/invaders.png");
+  player_texture_.load_from_file(renderer_, "res/txrs/player.png");
+  projectile_texture_.load_from_file(renderer_, "res/txrs/projectile.png");
 
   create_player();
   create_invaders();
