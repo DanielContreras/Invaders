@@ -104,6 +104,8 @@ You can also open the project folder in Visual Studio or VS Code, pick the `wind
 
 ## Documentation
 
+[Architecture](docs/architecture.md) explains how the game is put together, and how to add a component or a system.
+
 The API reference is generated from the comments in the headers with [Doxygen](https://www.doxygen.nl/), which is optional. Install it with `sudo pacman -S doxygen` on Arch Linux, `sudo apt install doxygen` on Ubuntu or Debian, or `winget install DimitriVanHeesch.Doxygen` on Windows. Then configure again and build the `docs` target:
 
 ```shell
