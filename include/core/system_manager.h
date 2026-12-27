@@ -11,10 +11,17 @@
 
 namespace invaders {
 
+/// Owns the systems, and keeps each one's list of entities up to date.
 class SystemManager {
 public:
-  // A system is registered together with its signature, so it can never be
-  // matched against entities while its signature is still empty
+  /// Creates a system.
+  ///
+  /// It's registered together with its signature, so it can never be matched against entities while
+  /// its signature is still empty.
+  ///
+  /// @tparam T The system's class. Each one is registered once.
+  /// @param signature The components an entity needs for the system to work on it.
+  /// @return The new system, which stays valid as long as this manager does.
   template <typename T>
   T& register_system(Signature signature) {
     const std::type_index type = typeid(T);
@@ -27,6 +34,7 @@ public:
     return ref;
   }
 
+  /// Removes the entity from every system.
   void entity_destroyed(Entity entity) {
     // entities_ is a set, so erasing a missing entity is fine
     for (auto& [type, entry] : systems_) {
@@ -34,6 +42,10 @@ public:
     }
   }
 
+  /// Adds the entity to the systems it now matches, and removes it from the others.
+  ///
+  /// @param entity The entity that gained or lost a component.
+  /// @param entity_signature All the components it has now.
   void entity_signature_changed(Entity entity, Signature entity_signature) {
     for (auto& [type, entry] : systems_) {
       // The entity has at least every component the system needs

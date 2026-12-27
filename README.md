@@ -102,6 +102,17 @@ To run the unit tests after building, use `ctest --preset windows`.
 
 You can also open the project folder in Visual Studio or VS Code, pick the `windows` preset, and build from there. If you use a standalone vcpkg instead of the one bundled with Visual Studio, set the `VCPKG_ROOT` environment variable to its folder first.
 
+## Documentation
+
+The API reference is generated from the comments in the headers with [Doxygen](https://www.doxygen.nl/), which is optional. Install it with `sudo pacman -S doxygen` on Arch Linux, `sudo apt install doxygen` on Ubuntu or Debian, or `winget install DimitriVanHeesch.Doxygen` on Windows. Then configure again and build the `docs` target:
+
+```shell
+cmake --preset linux
+cmake --build --preset linux --target docs
+```
+
+Open `build/linux/docs/html/index.html` in a browser to read it. On Windows, use the `windows` preset and folder instead.
+
 ## License
 
 This project is licensed under the MIT License - See the [License](LICENSE) file for details.
