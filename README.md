@@ -12,7 +12,7 @@ In the following steps we will go over the necessary programs required to build 
 
 ### Prerequisites
 
-- A C++20 compiler: GCC 10+, Clang 12+, or Visual Studio 2019 16.10+ with the "Desktop development with C++" workload
+- A C++20 compiler: GCC 13+, Clang 17+, or Visual Studio 2019 16.10+ with the "Desktop development with C++" workload
 - [CMake](https://cmake.org/download/) 3.16 or newer
 - [Git](https://git-scm.com/downloads)
 - [SDL2](https://www.libsdl.org/index.php)
