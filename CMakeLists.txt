@@ -101,9 +101,9 @@ if(DOXYGEN_FOUND)
   # Only print warnings, not every step
   set(DOXYGEN_QUIET YES)
   # Show paths the way #include spells them
-  set(DOXYGEN_STRIP_FROM_PATH include)
+  set(DOXYGEN_STRIP_FROM_PATH include .)
   set(DOXYGEN_STRIP_FROM_INC_PATH include)
-  doxygen_add_docs(docs README.md include COMMENT "Generating the API reference")
+  doxygen_add_docs(docs README.md docs include COMMENT "Generating the API reference")
 else()
   message(STATUS "Doxygen not found, so there is no docs target")
 endif()
