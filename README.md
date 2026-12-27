@@ -2,6 +2,7 @@
 
 [![Linux](https://github.com/DanielContreras/Invaders/actions/workflows/linux.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/linux.yml)
 [![Windows](https://github.com/DanielContreras/Invaders/actions/workflows/windows.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/windows.yml)
+[![Checks](https://github.com/DanielContreras/Invaders/actions/workflows/checks.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/checks.yml)
 [![Release](https://img.shields.io/github/v/release/DanielContreras/Invaders)](https://github.com/DanielContreras/Invaders/releases/latest)
 
 A Space Invaders-like game written in C++. For this project we use [SDL2](https://www.libsdl.org/) to handle the platform layer functions, such as audio and input. SDL2 will also handle the animations and rendering of the application. Using SDL2 allows the application to be built cross-platform with relative ease. We also use [spdlog](https://github.com/gabime/spdlog) for logging.
@@ -81,7 +82,7 @@ To run the unit tests after building, use `ctest --test-dir build` (or `ctest --
 
 ### Checks
 
-Every PR also runs these two checks. To find memory errors and undefined behavior, build and test with [sanitizers](https://github.com/google/sanitizers):
+Every PR also runs these three checks. To find memory errors and undefined behavior, build and test with [sanitizers](https://github.com/google/sanitizers):
 
 ```shell
 cmake --preset linux-sanitize
@@ -93,6 +94,13 @@ To format the code, use `clang-format`. CI uses version 23.1.8, and other versio
 
 ```shell
 git ls-files '*.h' '*.cc' | xargs clang-format -i
+```
+
+To find likely bugs and outdated C++, use `clang-tidy`. The rules are in `.clang-tidy`, and clangd shows the same warnings in your editor:
+
+```shell
+cmake --preset linux
+git ls-files '*.cc' | xargs -P4 -n1 clang-tidy -p build/linux --quiet
 ```
 
 ## Building and Running on Windows

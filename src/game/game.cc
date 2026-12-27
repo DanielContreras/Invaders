@@ -1,6 +1,7 @@
 #include "game/game.h"
 
 #include <algorithm>
+#include <iterator>
 #include <string>
 
 #include "components/animation.h"
@@ -253,7 +254,7 @@ void Game::set_text(Entity entity, SDLWrap::Texture& texture, const std::string&
 void Game::update_lives() {
   set_text(lives_text_, lives_texture_, std::to_string(lives_));
 
-  while (!spare_ships_.empty() && static_cast<int>(spare_ships_.size()) >= lives_) {
+  while (!spare_ships_.empty() && std::ssize(spare_ships_) >= lives_) {
     coordinator_.destroy_entity(spare_ships_.back());
     spare_ships_.pop_back();
   }

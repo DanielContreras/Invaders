@@ -1,0 +1,3 @@
+InheritParentConfig: true
+# clang-tidy doesn't know that REQUIRE stops the test when an optional is empty
+Checks: '-bugprone-unchecked-optional-access'
