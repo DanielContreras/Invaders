@@ -9,7 +9,7 @@
 namespace invaders {
 
 bool PlayerBulletSystem::any_on_screen(Coordinator& coordinator) const {
-  return std::any_of(entities_.begin(), entities_.end(), [&coordinator](Entity entity) {
+  return std::ranges::any_of(entities_, [&coordinator](Entity entity) {
     const auto& transform = coordinator.get_component<Transform>(entity);
     const auto& renderable = coordinator.get_component<Renderable>(entity);
 

@@ -1,0 +1,17 @@
+# clangd reads this file too, so the editor shows the same warnings as CI
+Checks: >
+  -*,
+  bugprone-*,
+  modernize-*,
+  performance-*,
+  -bugprone-easily-swappable-parameters,
+  -modernize-use-designated-initializers,
+  -modernize-use-nodiscard,
+  -modernize-use-trailing-return-type,
+  -performance-enum-size
+HeaderFilterRegex: 'include/.*'
+# The libraries that CMake downloads
+ExcludeHeaderFilterRegex: '_deps/.*'
+CheckOptions:
+  # Pixels and counts are small enough to be exact as a float
+  bugprone-narrowing-conversions.WarnOnIntegerToFloatingPointNarrowingConversion: false

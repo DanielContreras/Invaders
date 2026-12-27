@@ -29,7 +29,7 @@ float FleetSystem::step_interval() const {
 }
 
 bool FleetSystem::reached(Coordinator& coordinator, float y) const {
-  return std::any_of(entities_.begin(), entities_.end(), [&](Entity entity) {
+  return std::ranges::any_of(entities_, [&](Entity entity) {
     const auto& transform = coordinator.get_component<Transform>(entity);
     const auto& renderable = coordinator.get_component<Renderable>(entity);
 
@@ -42,7 +42,7 @@ void FleetSystem::step(Coordinator& coordinator) {
   const float dx = direction_ * step_size;
 
   // One invader at the edge is enough to turn the whole fleet around
-  const bool at_edge = std::any_of(entities_.begin(), entities_.end(), [&](Entity entity) {
+  const bool at_edge = std::ranges::any_of(entities_, [&](Entity entity) {
     const auto& transform = coordinator.get_component<Transform>(entity);
     const auto& renderable = coordinator.get_component<Renderable>(entity);
 

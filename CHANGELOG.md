@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- CI checks the code with clang-tidy ([#129](https://github.com/DanielContreras/Invaders/issues/129))
 - CI checks the formatting, and runs the tests with sanitizers ([#125](https://github.com/DanielContreras/Invaders/issues/125), [#126](https://github.com/DanielContreras/Invaders/issues/126))
 - Dependabot keeps the GitHub Actions up to date ([#127](https://github.com/DanielContreras/Invaders/issues/127))
 - The score, the high score and the lives on screen ([#75](https://github.com/DanielContreras/Invaders/issues/75))

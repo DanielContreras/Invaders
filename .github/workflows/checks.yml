@@ -40,3 +40,24 @@ jobs:
 
       - name: Test
         run: ctest --preset linux-sanitize
+
+  check-tidy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install SDL2 libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev
+
+      # clang-tidy only needs compile_commands.json, so there's nothing to build
+      - name: Configure
+        run: cmake --preset linux
+
+      # Each file is checked on its own, four at a time
+      - name: Check the code
+        run: |
+          pipx install clang-tidy==23.1.8
+          git ls-files '*.cc' | xargs -P4 -n1 clang-tidy -p build/linux --quiet --warnings-as-errors='*'
