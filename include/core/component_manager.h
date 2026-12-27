@@ -11,8 +11,12 @@
 
 namespace invaders {
 
+/// Keeps one ComponentArray for each type of component.
 class ComponentManager {
 public:
+  /// Gives a component type its number, and an array to store its components.
+  ///
+  /// @tparam T The type of component. Each one is registered once, before it's used.
   template <typename T>
   void register_component() {
     const std::type_index type = typeid(T);
@@ -28,35 +32,37 @@ public:
     ++next_component_type_;
   }
 
+  /// Finds the number of a component type, which is its bit in a Signature.
   template <typename T>
   ComponentType get_component_type() const {
     const auto it = component_types_.find(typeid(T));
     assert(it != component_types_.end() && "Component not registered before use.");
-    // This component's bit in a signature
     return it->second;
   }
 
+  /// Adds a component to an entity that doesn't have one of this type yet.
   template <typename T>
   void add_component(Entity entity, T component) {
-    // Add a component to the array for an entity
     get_component_array<T>().insert_data(entity, component);
   }
 
+  /// Removes a component from an entity that has one of this type.
   template <typename T>
   void remove_component(Entity entity) {
-    // Remove a component from the array for an entity
     get_component_array<T>().remove_data(entity);
   }
 
+  /// Finds an entity's component.
+  ///
+  /// @pre The entity has a component of this type.
+  /// @return A reference that is only safe to use until a component of this type is removed.
   template <typename T>
   T& get_component(Entity entity) {
-    // Get a reference to a component from the array for an entity
     return get_component_array<T>().get_data(entity);
   }
 
+  /// Removes every component the entity has.
   void entity_destroyed(Entity entity) {
-    // Notify each component array that an entity has been destroyed
-    // If it has a component for that entity, it will remove it
     for (auto const& [type, array] : component_arrays_) {
       array->entity_destroyed(entity);
     }

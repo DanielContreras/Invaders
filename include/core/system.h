@@ -7,12 +7,15 @@
 
 namespace invaders {
 
+/// The base class of every system: code that works on all the entities with certain components.
 class System {
 public:
   // Systems are deleted through a System pointer, so the destructor must be virtual
   virtual ~System() = default;
 
-  // Every entity whose signature matches this system's, kept up to date by SystemManager
+  /// Every entity whose signature matches this system's. SystemManager keeps it up to date.
+  ///
+  /// Creating or destroying entities can change it, so don't do that while looping over it.
   std::set<Entity> entities_;
 };
 

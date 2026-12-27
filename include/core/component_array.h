@@ -9,15 +9,23 @@
 
 namespace invaders {
 
+/// What every ComponentArray can do, whatever type of component it stores.
 class IComponentArray {
 public:
   virtual ~IComponentArray() = default;
+  /// Removes the entity's component, if it has one.
   virtual void entity_destroyed(Entity entity) = 0;
 };
 
+/// Stores every component of one type, next to each other in memory.
+///
+/// @tparam T The type of component.
 template <typename T>
 class ComponentArray : public IComponentArray {
 public:
+  /// Adds a component to an entity.
+  ///
+  /// @pre The entity doesn't have a component of this type yet.
   void insert_data(Entity entity, T component) {
     assert(entity_to_index_map_.find(entity) == entity_to_index_map_.end() &&
            "Component added to same entity more than once.");
@@ -30,6 +38,9 @@ public:
     ++size_;
   }
 
+  /// Removes an entity's component. The last one takes its place, so there are never gaps.
+  ///
+  /// @pre The entity has a component of this type.
   void remove_data(Entity entity) {
     assert(entity_to_index_map_.find(entity) != entity_to_index_map_.end() &&
            "Removing non-existent component.");
@@ -50,6 +61,10 @@ public:
     --size_;
   }
 
+  /// Finds an entity's component.
+  ///
+  /// @pre The entity has a component of this type.
+  /// @return A reference that is only safe to use until a component of this type is removed.
   T& get_data(Entity entity) {
     assert(entity_to_index_map_.find(entity) != entity_to_index_map_.end() &&
            "Retrieving non-existent component");

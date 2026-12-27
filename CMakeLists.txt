@@ -88,3 +88,20 @@ add_custom_target(run
   DEPENDS ${PROJECT_NAME}
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   USES_TERMINAL)
+
+# `cmake --build build --target docs` generates the API reference in build/docs/html. Doxygen is
+# optional: without it, there's just no docs target
+find_package(Doxygen QUIET)
+if(DOXYGEN_FOUND)
+  set(DOXYGEN_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/docs)
+  set(DOXYGEN_PROJECT_BRIEF "A Space Invaders-like game written in C++")
+  set(DOXYGEN_USE_MDFILE_AS_MAINPAGE README.md)
+  # The first sentence of a comment is its summary, like in Javadoc
+  set(DOXYGEN_JAVADOC_AUTOBRIEF YES)
+  # Show paths the way #include spells them
+  set(DOXYGEN_STRIP_FROM_PATH include)
+  set(DOXYGEN_STRIP_FROM_INC_PATH include)
+  doxygen_add_docs(docs README.md include/core COMMENT "Generating the API reference")
+else()
+  message(STATUS "Doxygen not found, so there is no docs target")
+endif()

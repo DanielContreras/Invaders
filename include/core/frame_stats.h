@@ -7,21 +7,29 @@
 
 namespace invaders {
 
-// Collects durations, one per frame, and every frames_per_report frames hands back their
-// average and worst
+/// Measures how long frames take, and regularly reports the average and the worst.
 class FrameStats {
 public:
-  // Milliseconds as a double, so 16.7 ms doesn't get rounded to 16
+  /// Milliseconds as a double, so 16.7 ms doesn't get rounded to 16.
   using Duration = std::chrono::duration<double, std::milli>;
 
+  /// What the frames since the last report were like.
   struct Report {
+    /// The average time of a frame.
     Duration average;
+    /// The time of the slowest frame.
     Duration worst;
   };
 
+  /// Starts with no frames recorded.
+  ///
+  /// @param frames_per_report How many frames each report covers.
   explicit FrameStats(int frames_per_report) : frames_per_report_(frames_per_report) {}
 
-  // Records one frame. Returns a report every frames_per_report frames, otherwise nothing
+  /// Records one frame.
+  ///
+  /// @param frame_time How long the frame took.
+  /// @return A report if this frame completes one, otherwise nothing.
   std::optional<Report> add(Duration frame_time) {
     total_ += frame_time;
     worst_ = std::max(worst_, frame_time);
