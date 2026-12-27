@@ -15,7 +15,7 @@ int main(int /*argc*/, char* /*argv*/[]) {
   try {
     SDLWrap::SDL sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     sdl.init_TTF();
-    SDLWrap::Window window("Space Invaders", utils::width, utils::height, SDL_WINDOW_SHOWN);
+    SDLWrap::Window window("Invaders", utils::width, utils::height, SDL_WINDOW_SHOWN);
     LOG_INFO("Window refresh rate: {}", window.get_refresh_rate());
     SDLWrap::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
 
