@@ -1,0 +1,54 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same PR cancels the run that's still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # The docs don't use SDL2, but CMake looks for it before it gets to them
+      - name: Install Doxygen and the SDL2 libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev
+
+      # FAIL_ON_WARNINGS lists every warning first, and then fails
+      - name: Configure
+        run: cmake -B build -DINVADERS_BUILD_TESTS=OFF -DDOXYGEN_WARN_AS_ERROR=FAIL_ON_WARNINGS
+
+      - name: Build the docs
+        run: cmake --build build --target docs
+
+      - name: Save the site for the next job
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/docs/html
+
+  # Only for main: a PR builds the docs to check them, but doesn't publish them
+  publish-docs:
+    if: github.event_name == 'push'
+    needs: build-docs
+    runs-on: ubuntu-24.04
+    # What GitHub Pages needs to accept the site
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the site
+        id: publish
+        uses: actions/deploy-pages@v5
