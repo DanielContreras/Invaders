@@ -1,0 +1,42 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same PR cancels the run that's still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-format:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Versions of clang-format can disagree with each other, so this one is fixed
+      - name: Check the formatting
+        run: git ls-files '*.h' '*.cc' | xargs pipx run clang-format==23.1.8 --dry-run -Werror
+
+  test-sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install SDL2 libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev libsdl2-image-dev libsdl2-ttf-dev libsdl2-mixer-dev
+
+      - name: Configure
+        run: cmake --preset linux-sanitize
+
+      - name: Build
+        run: cmake --build --preset linux-sanitize --parallel
+
+      - name: Test
+        run: ctest --preset linux-sanitize

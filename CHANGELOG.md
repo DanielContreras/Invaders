@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- CI checks the formatting, and runs the tests with sanitizers ([#125](https://github.com/DanielContreras/Invaders/issues/125), [#126](https://github.com/DanielContreras/Invaders/issues/126))
+- Dependabot keeps the GitHub Actions up to date ([#127](https://github.com/DanielContreras/Invaders/issues/127))
 - The score, the high score and the lives on screen ([#75](https://github.com/DanielContreras/Invaders/issues/75))
 - The API reference is [online](https://danielcontreras.github.io/Invaders/), and CI checks it for missing comments ([#114](https://github.com/DanielContreras/Invaders/issues/114))
 - An [architecture page](docs/architecture.md) that explains how the game is put together ([#113](https://github.com/DanielContreras/Invaders/issues/113))
