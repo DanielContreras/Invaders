@@ -3,7 +3,7 @@
 
 namespace invaders {
 
-// Marks an entity that should be destroyed once it has completely left the screen
+/// Marks an entity that should be destroyed once it has completely left the screen.
 struct DestroyOffScreen {};
 
 } // namespace invaders

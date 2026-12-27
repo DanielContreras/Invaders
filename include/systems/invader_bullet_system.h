@@ -7,9 +7,10 @@ namespace invaders {
 
 class Coordinator;
 
-// Keeps track of the invaders' bullets: entities with an InvaderBullet
+/// Keeps track of the invaders' bullets: entities with an InvaderBullet.
 class InvaderBulletSystem : public System {
 public:
+  /// Destroys every invader bullet, but not the player's.
   void destroy_all(Coordinator& coordinator) const;
 };
 

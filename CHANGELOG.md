@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Documentation comments in every header ([#112](https://github.com/DanielContreras/Invaders/issues/112))
 - An API reference generated with Doxygen by the `docs` target, starting with the ECS ([#111](https://github.com/DanielContreras/Invaders/issues/111))
 
 ## [0.5.0] - 2026-12-25

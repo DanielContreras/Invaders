@@ -3,7 +3,7 @@
 
 namespace invaders {
 
-// Marks a bullet the player fired. It holds no data: having the component is the information
+/// Marks a bullet the player fired. It holds no data: having the component is the information.
 struct PlayerBullet {};
 
 } // namespace invaders

@@ -7,10 +7,13 @@ namespace invaders {
 
 class Coordinator;
 
-// Plays the animation of every entity with an Animation, a FrameTimer and a Renderable
+/// Plays the animation of every entity with an Animation, a FrameTimer and a Renderable.
 class AnimationSystem : public System {
 public:
-  // dt is the time since the last frame, in seconds
+  /// Shows the next frame of each animation whose time is up.
+  ///
+  /// @param coordinator Holds the entities' components.
+  /// @param dt The time since the last frame, in seconds.
   void update(Coordinator& coordinator, float dt) const;
 };
 

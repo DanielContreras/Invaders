@@ -5,10 +5,10 @@
 
 namespace invaders {
 
-// Velocity in pixels per second, acceleration in pixels per second squared
+/// How an entity moves. MovementSystem applies it to the entity's Transform.
 struct RigidBody {
-  Vec2 velocity{};
-  Vec2 acceleration{};
+  Vec2 velocity{};     ///< In window pixels per second.
+  Vec2 acceleration{}; ///< In window pixels per second squared.
 };
 
 } // namespace invaders

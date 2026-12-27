@@ -8,23 +8,25 @@
 #include "math/vec2.h"
 #include "utils.h"
 
-// Where each invader starts, and what it looks like. Rows count from the top, columns from the
-// left, and both start at 0
+/// Where each invader starts, and what it looks like.
+///
+/// Rows count from the top, columns from the left, and both start at 0. Sizes are in the original
+/// screen's pixels, like the sprites. utils::pixel_scale turns them into window pixels.
 namespace invaders::formation {
 
-constexpr int rows = 5;
-constexpr int columns = 11;
+constexpr int rows = 5;     ///< How many rows of invaders there are.
+constexpr int columns = 11; ///< How many invaders there are in a row.
 
-// In the original screen's pixels, like the sprites
-constexpr int sprite_width = 12;
-constexpr int sprite_height = 8;
-// Each type has two frames for its walk, side by side in invaders.png
+constexpr int sprite_width = 12; ///< How wide every invader's sprite is, even the narrow ones.
+constexpr int sprite_height = 8; ///< How tall every invader's sprite is.
+/// How many frames each type has for its walk, side by side in invaders.png.
 constexpr int frame_count = 2;
-// From one invader's left (or top) edge to the next one's
+/// The distance from one invader's left (or top) edge to the next one's.
 constexpr int spacing = 16;
+/// The distance from the top of the screen to the first row's top edge.
 constexpr int top = 64;
 
-// One row of squids, then two of crabs, then two of octopuses
+/// Which type of invader a row has: one row of squids, then two of crabs, then the octopuses.
 constexpr InvaderType type_in_row(int row) {
   if (row == 0) {
     return InvaderType::squid;
@@ -32,7 +34,7 @@ constexpr InvaderType type_in_row(int row) {
   return row <= 2 ? InvaderType::crab : InvaderType::octopus;
 }
 
-// The type's first frame in invaders.png, which has one row per type
+/// Where a type's first frame is in invaders.png, which has one row per type.
 constexpr SDL_Rect sprite(InvaderType type) {
   int sheet_row = 0;
   switch (type) {
@@ -49,7 +51,9 @@ constexpr SDL_Rect sprite(InvaderType type) {
   return {0, sheet_row * sprite_height, sprite_width, sprite_height};
 }
 
-// The part of the sprite the invader fills. Crabs and squids are narrower than their 12 pixels
+/// The part of its sprite that a type fills, for its Collider.
+///
+/// Crabs and squids are narrower than sprite_width.
 constexpr Rect hitbox(InvaderType type) {
   switch (type) {
   case InvaderType::octopus:
@@ -62,7 +66,11 @@ constexpr Rect hitbox(InvaderType type) {
   return {};
 }
 
-// The invader's top-left corner on screen, with the whole formation centered
+/// Where an invader starts, with the whole formation centered.
+///
+/// @param row The invader's row, from 0 to rows - 1.
+/// @param column The invader's column, from 0 to columns - 1.
+/// @return Its top-left corner, in window pixels.
 constexpr Vec2 position(int row, int column) {
   constexpr float scale = utils::pixel_scale;
   constexpr float width = ((columns - 1) * spacing + sprite_width) * scale;

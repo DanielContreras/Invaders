@@ -5,18 +5,22 @@
 
 namespace invaders {
 
-// The game actions held down this frame
+/// The game actions held down this frame.
 struct InputState {
-  bool left = false;
-  bool right = false;
-  bool fire = false;
+  bool left = false;  ///< Move left.
+  bool right = false; ///< Move right.
+  bool fire = false;  ///< Shoot.
 
+  /// Whether both have exactly the same actions held down.
   bool operator==(const InputState&) const = default;
 };
 
-// Turns SDL's keyboard state (from SDL_GetKeyboardState) into game actions: the arrow keys or
-// A/D move, and Space fires. Scancodes name physical keys, so A/D stay in the same place on
-// any keyboard layout.
+/// Turns the keyboard's state into game actions: the arrow keys or A/D move, and Space fires.
+///
+/// It goes by where the keys are, not by their letters, so A/D stay in the same place on any
+/// keyboard layout.
+///
+/// @param keys The keyboard's state, from SDL_GetKeyboardState.
 inline InputState read_input(const Uint8* keys) {
   return InputState{
     .left = keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A],
