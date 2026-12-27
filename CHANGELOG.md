@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - The font and the sound effects are now ones we can share ([#43](https://github.com/DanielContreras/Invaders/issues/43))
+- Redrawn sprites and icons, based on the original game ([#108](https://github.com/DanielContreras/Invaders/issues/108))
 
 ### Removed
 
