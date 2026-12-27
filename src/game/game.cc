@@ -1,5 +1,8 @@
 #include "game/game.h"
 
+#include <algorithm>
+#include <string>
+
 #include "components/animation.h"
 #include "components/bounds.h"
 #include "components/collider.h"
@@ -15,6 +18,7 @@
 #include "components/transform.h"
 #include "core/types.h"
 #include "game/formation.h"
+#include "game/hud.h"
 #include "log.h"
 #include "systems/animation_system.h"
 #include "systems/bounds_system.h"
@@ -92,9 +96,12 @@ void Game::init() {
   invaders_texture_.load_from_file(renderer_, "res/txrs/invaders.png");
   player_texture_.load_from_file(renderer_, "res/txrs/player.png");
   projectile_texture_.load_from_file(renderer_, "res/txrs/projectile.png");
+  // The font is drawn on a grid of 8x8 pixels, so this is the size where it looks sharp
+  font_.load_from_file("res/fonts/PressStart2P-Regular.ttf", 8);
 
   create_player();
   create_invaders();
+  create_hud();
 }
 
 void Game::handle_events(SDL_Event& event) {
@@ -198,6 +205,60 @@ void Game::create_invaders() {
   }
 }
 
+void Game::create_hud() {
+  // Where the original game shows them, in its own pixels
+  create_text(score_label_texture_, "SCORE<1>", {8, 8});
+  score_text_ = create_text(score_texture_, format_score(score_), {24, 24});
+  create_text(high_score_label_texture_, "HI-SCORE", {80, 8});
+  high_score_text_ = create_text(high_score_texture_, format_score(high_score_), {88, 24});
+  lives_text_ = create_text(lives_texture_, std::to_string(lives_), {8, 240});
+
+  constexpr float scale = utils::pixel_scale;
+  // From one ship's left edge to the next one's
+  constexpr float spacing = 16;
+
+  // The ship the player steers is one of the lives, so it isn't a spare
+  for (int i = 0; i < lives_ - 1; ++i) {
+    const Vec2 position{24 + static_cast<float>(i) * spacing, 240};
+
+    const Entity ship = coordinator_.create_entity();
+    coordinator_.add_component(ship,
+                               Transform{.position = position * scale, .scale = {scale, scale}});
+    coordinator_.add_component(ship,
+                               Renderable{.texture = &player_texture_, .source = ship_sprite});
+    spare_ships_.push_back(ship);
+  }
+}
+
+Entity Game::create_text(SDLWrap::Texture& texture, const std::string& text, Vec2 position) {
+  constexpr float scale = utils::pixel_scale;
+
+  const Entity entity = coordinator_.create_entity();
+  coordinator_.add_component(entity,
+                             Transform{.position = position * scale, .scale = {scale, scale}});
+  // set_text fills in the source, because the size depends on the text
+  coordinator_.add_component(entity, Renderable{.texture = &texture});
+  set_text(entity, texture, text);
+  return entity;
+}
+
+void Game::set_text(Entity entity, SDLWrap::Texture& texture, const std::string& text) {
+  constexpr SDL_Color white{255, 255, 255, 255};
+
+  texture.update_text(renderer_, font_, text, white);
+  coordinator_.get_component<Renderable>(entity).source = {0, 0, texture.get_width(),
+                                                           texture.get_height()};
+}
+
+void Game::update_lives() {
+  set_text(lives_text_, lives_texture_, std::to_string(lives_));
+
+  while (!spare_ships_.empty() && static_cast<int>(spare_ships_.size()) >= lives_) {
+    coordinator_.destroy_entity(spare_ships_.back());
+    spare_ships_.pop_back();
+  }
+}
+
 void Game::fire_bullet() {
   // The top left of projectile.png
   constexpr SDL_Rect sprite{0, 0, 1, 4};
@@ -286,6 +347,7 @@ void Game::destroy_invader(Entity invader) {
 
   score_ += points(coordinator_.get_component<Invader>(invader).type);
   LOG_INFO("Score: {}", score_);
+  set_text(score_text_, score_texture_, format_score(score_));
 
   // Read the position before destroying the invader, because its components go with it
   const Vec2 invader_position = coordinator_.get_component<Transform>(invader).position;
@@ -310,6 +372,7 @@ void Game::lose_life() {
 
 void Game::explode_ship() {
   ship_explosion_left_ = 1.0f;
+  update_lives();
   // Also the one that hit, so it can't hit twice, and the ship doesn't come back under another
   invader_bullet_system_->destroy_all(coordinator_);
 }
@@ -331,6 +394,9 @@ void Game::update_ship_explosion(float dt) {
   if (lives_ == 0) {
     is_over_ = true;
     LOG_INFO("Game over. Score: {}", score_);
+    // Like in the original game, the high score only changes once the game is over
+    high_score_ = std::max(high_score_, score_);
+    set_text(high_score_text_, high_score_texture_, format_score(high_score_));
     return;
   }
 

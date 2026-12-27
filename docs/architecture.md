@@ -32,6 +32,7 @@ An entity is what its components make it. There's no `Ship` class and no `Bullet
 | Player's bullet | `Transform`, `Renderable`, `RigidBody`, `Collider`, `PlayerBullet`, `DestroyOffScreen` |
 | Invader's bullet | `Transform`, `Renderable`, `RigidBody`, `Collider`, `Animation`, `FrameTimer`, `InvaderBullet`, `DestroyOffScreen` |
 | Explosion of an invader | `Transform`, `Renderable`, `Lifetime` |
+| Text and spare ships | `Transform`, `Renderable` |
 
 That makes behavior easy to reuse. `MovementSystem` moves everything with a `Transform` and a `RigidBody`, so it moves the ship and both kinds of bullets without knowing what they are. Invaders have no `RigidBody`, so it leaves them alone, and `FleetSystem` moves them instead.
 

@@ -14,6 +14,8 @@ class Surface;
 /// A font in one size, for turning text into images. It needs SDL::init_TTF() first.
 class Font {
 public:
+  /// Creates an empty font. Load a file into it before using it.
+  Font() = default;
   /// Opens a font file, like load_from_file().
   Font(const std::string& path, int font_size, long index = 0);
 

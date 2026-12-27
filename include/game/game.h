@@ -3,8 +3,13 @@
 
 #include <SDL.h>
 
+#include <string>
+#include <vector>
+
 #include "core/coordinator.h"
 #include "game/input.h"
+#include "math/vec2.h"
+#include "sdlwrap/font.h"
 #include "sdlwrap/texture.h"
 #include "systems/animation_system.h"
 #include "systems/bounds_system.h"
@@ -37,9 +42,9 @@ public:
   explicit Game(SDLWrap::Renderer& renderer);
   ~Game();
 
-  /// Loads the textures and creates the starting entities.
+  /// Loads the textures and the font, and creates the starting entities.
   ///
-  /// @throws SDLWrap::Error If a texture can't be loaded.
+  /// @throws SDLWrap::Error If a texture or the font can't be loaded.
   void init();
   /// Handles everything SDL reports since the last frame, and reads the keyboard.
   ///
@@ -59,6 +64,14 @@ private:
   void create_player();
   // Creates the whole formation
   void create_invaders();
+  // Creates the scores at the top of the screen, and the lives at the bottom
+  void create_hud();
+  // Creates an entity that shows a text. The position is in the original screen's pixels
+  Entity create_text(SDLWrap::Texture& texture, const std::string& text, Vec2 position);
+  // Changes the text that an entity from create_text shows
+  void set_text(Entity entity, SDLWrap::Texture& texture, const std::string& text);
+  // Shows how many lives are left, and takes away the spare ships that were used
+  void update_lives();
   // Creates a bullet just above the player
   void fire_bullet();
   // Creates a bullet just below the invader
@@ -100,9 +113,24 @@ private:
   SDLWrap::Texture invaders_texture_;
   SDLWrap::Texture player_texture_;
   SDLWrap::Texture projectile_texture_;
+  // Each text on screen has its own texture
+  SDLWrap::Texture score_label_texture_;
+  SDLWrap::Texture score_texture_;
+  SDLWrap::Texture high_score_label_texture_;
+  SDLWrap::Texture high_score_texture_;
+  SDLWrap::Texture lives_texture_;
+  SDLWrap::Font font_;
   // Set by create_player
   Entity player_ = 0;
+  // Set by create_hud
+  Entity score_text_ = 0;
+  Entity high_score_text_ = 0;
+  Entity lives_text_ = 0;
+  // The ships at the bottom of the screen: one for each life after the current one
+  std::vector<Entity> spare_ships_;
   int score_ = 0;
+  // The best score since the game was started
+  int high_score_ = 0;
   int lives_ = 3;
   // Which of the three invader bullets comes next, counting from 0
   int next_invader_bullet_ = 0;
