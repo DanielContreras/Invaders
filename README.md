@@ -106,7 +106,9 @@ You can also open the project folder in Visual Studio or VS Code, pick the `wind
 
 [Architecture](docs/architecture.md) explains how the game is put together, and how to add a component or a system.
 
-The API reference is generated from the comments in the headers with [Doxygen](https://www.doxygen.nl/), which is optional. Install it with `sudo pacman -S doxygen` on Arch Linux, `sudo apt install doxygen` on Ubuntu or Debian, or `winget install DimitriVanHeesch.Doxygen` on Windows. Then configure again and build the `docs` target:
+The [API reference](https://danielcontreras.github.io/Invaders/) is generated from the comments in the headers with [Doxygen](https://www.doxygen.nl/), and updated on every change to `main`.
+
+To build it yourself, install Doxygen with `sudo pacman -S doxygen` on Arch Linux, `sudo apt install doxygen` on Ubuntu or Debian, or `winget install DimitriVanHeesch.Doxygen` on Windows. Then configure again and build the `docs` target:
 
 ```shell
 cmake --preset linux
@@ -117,10 +119,10 @@ Open `build/linux/docs/html/index.html` in a browser to read it. On Windows, use
 
 ## Credits
 
-- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the [SIL Open Font License](res/fonts/PressStart2P-OFL.txt)
+- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the [SIL Open Font License](https://github.com/DanielContreras/Invaders/blob/main/res/fonts/PressStart2P-OFL.txt)
 - Sound effects: made for this game
 - Sprites: closely based on Taito's *Space Invaders* (1978)
 
 ## License
 
-This project is licensed under the MIT License, except for the font and the sprites - See the [License](LICENSE) file for details.
+This project is licensed under the MIT License, except for the font and the sprites - See the [License](https://github.com/DanielContreras/Invaders/blob/main/LICENSE) file for details.

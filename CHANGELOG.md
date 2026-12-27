@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The API reference is [online](https://danielcontreras.github.io/Invaders/), and CI checks it for missing comments ([#114](https://github.com/DanielContreras/Invaders/issues/114))
 - An [architecture page](docs/architecture.md) that explains how the game is put together ([#113](https://github.com/DanielContreras/Invaders/issues/113))
 - Documentation comments in every header ([#112](https://github.com/DanielContreras/Invaders/issues/112))
 - An API reference generated with Doxygen by the `docs` target, starting with the ECS ([#111](https://github.com/DanielContreras/Invaders/issues/111))
