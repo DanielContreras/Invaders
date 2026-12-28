@@ -82,7 +82,7 @@ To run the unit tests after building, use `ctest --test-dir build` (or `ctest --
 
 ### Checks
 
-Every PR also runs these three checks. To find memory errors and undefined behavior, build and test with [sanitizers](https://github.com/google/sanitizers):
+Every PR also runs these three checks. To find memory errors and undefined behavior, build and test with [AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html) and [UndefinedBehaviorSanitizer](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html):
 
 ```shell
 cmake --preset linux-sanitize

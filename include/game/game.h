@@ -64,6 +64,9 @@ private:
   void create_player();
   // Creates the whole formation
   void create_invaders();
+  void create_shields();
+  // Draws all shields into their texture. Call it when one of them changes
+  void draw_shields();
   // Creates the scores at the top of the screen, and the lives at the bottom
   void create_hud();
   // Creates an entity that shows a text. The position is in the original screen's pixels
@@ -78,8 +81,10 @@ private:
   void fire_invader_bullet(Entity invader);
   // Decides what happens to the entities that touch each other
   void handle_collisions();
-  // Does nothing unless the first one is a bullet and the second one is something it can hit
-  void handle_hit(Entity bullet, Entity target);
+  // Does nothing unless the first one is something that can damage the second one
+  void handle_hit(Entity attacker, Entity target);
+  // Damages the shield if a bullet or an invader touches what's left of it
+  void hit_shield(Entity attacker, Entity shield);
   // Adds the invader's points to the score, and leaves an explosion in its place
   void destroy_invader(Entity invader);
   // Takes a life and blows up the ship
@@ -113,6 +118,8 @@ private:
   SDLWrap::Texture invaders_texture_;
   SDLWrap::Texture player_texture_;
   SDLWrap::Texture projectile_texture_;
+  // All shields side by side. Unlike the others, it changes while playing
+  SDLWrap::Texture shields_texture_;
   // Each text on screen has its own texture
   SDLWrap::Texture score_label_texture_;
   SDLWrap::Texture score_texture_;
@@ -122,6 +129,8 @@ private:
   SDLWrap::Font font_;
   // Set by create_player
   Entity player_ = 0;
+  // Set by create_shields
+  std::vector<Entity> shields_;
   // Set by create_hud
   Entity score_text_ = 0;
   Entity high_score_text_ = 0;
