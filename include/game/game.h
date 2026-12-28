@@ -32,8 +32,8 @@ namespace invaders {
 
 /// The whole game: its entities, its systems and its rules.
 ///
-/// Call init() once. Then, for every frame, call handle_events(), update() and render(), until
-/// is_running() is false.
+/// Call init() once. Then, for every frame, call handle_events(), update() at least once, and
+/// render(), until is_running() is false.
 class Game {
 public:
   /// Prepares an empty game.
@@ -50,9 +50,11 @@ public:
   ///
   /// @param event Where SDL puts each event. What it holds before and after doesn't matter.
   void handle_events(SDL_Event& event);
-  /// Moves the game forward by one frame. After game over, it does nothing.
+  /// Moves the game forward. After game over, it does nothing.
   ///
-  /// @param dt The time since the last frame, in seconds.
+  /// Hits are only noticed where things end up, so dt shouldn't be longer than utils::max_step.
+  ///
+  /// @param dt The time since the last update, in seconds.
   void update(float dt);
   /// Draws the current frame.
   void render();

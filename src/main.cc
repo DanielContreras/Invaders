@@ -5,6 +5,7 @@
 #include <thread>
 
 #include "core/frame_stats.h"
+#include "core/steps.h"
 #include "game/game.h"
 #include "log.h"
 #include "sdlwrap/sdlwrap.h"
@@ -42,7 +43,13 @@ int main(int /*argc*/, char* /*argv*/[]) {
       // Seconds since the last frame, capped so a long pause (a breakpoint, dragging the
       // window) doesn't make everything jump forward at once
       const float dt = std::min(std::chrono::duration<float>(frame_time).count(), utils::max_dt);
-      game.update(dt);
+
+      // Hits are only noticed where things end up, so a slow frame is split into short steps.
+      // Otherwise a bullet could move past something without touching it
+      const int steps = invaders::step_count(dt, utils::max_step);
+      for (int i = 0; i < steps; ++i) {
+        game.update(dt / static_cast<float>(steps));
+      }
       game.render();
 
       // Frame time includes the sleep below, so it shows the frame rate. Work time stops here,

@@ -59,6 +59,8 @@ The `Coordinator` ties everything together, and the game only talks to that clas
 
 Speeds are per second and get multiplied by `dt`, so the game runs equally fast at any frame rate.
 
+Hits are only noticed where things end up. In a slow frame, a bullet could move so far that it skips an invader, so `main()` splits a frame that took longer than `utils::max_step` into several shorter calls to `update()`. A normal frame is a single call.
+
 ### The order in update()
 
 `Game::update()` does these steps in this order. Where the order matters, the last column says why:
@@ -131,7 +133,7 @@ If you forget this, a debug build stops with a message as soon as something uses
      /// Grows every entity a little.
      ///
      /// @param coordinator Holds the entities' components.
-     /// @param dt The time since the last frame, in seconds.
+     /// @param dt The time since the last update, in seconds.
      void update(Coordinator& coordinator, float dt) const;
    };
 

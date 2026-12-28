@@ -23,7 +23,7 @@ public:
   /// Picks an invader if it's time for a shot.
   ///
   /// @param coordinator Holds the invaders' components.
-  /// @param dt The time since the last frame, in seconds.
+  /// @param dt The time since the last update, in seconds.
   /// @return The invader that shoots this frame, or nothing if it isn't time yet or none are left.
   std::optional<Entity> update(Coordinator& coordinator, float dt);
 

@@ -13,7 +13,7 @@ public:
   /// Counts down every Lifetime, and destroys the entities that have none left.
   ///
   /// @param coordinator Holds the entities' components.
-  /// @param dt The time since the last frame, in seconds.
+  /// @param dt The time since the last update, in seconds.
   void update(Coordinator& coordinator, float dt) const;
 };
 

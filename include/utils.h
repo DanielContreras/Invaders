@@ -15,10 +15,15 @@ constexpr int screen_fps = 60; ///< How many frames the game shows per second.
 /// How long one frame lasts at screen_fps.
 constexpr auto target_frame_time = std::chrono::nanoseconds(std::chrono::seconds(1)) / screen_fps;
 
-/// The longest time that Game::update() is ever given, in seconds.
+/// The most time that the game moves forward in one frame, in seconds.
 ///
 /// After a long pause, this keeps everything from jumping forward at once.
 constexpr float max_dt = 0.1f;
+/// The longest time that Game::update() is ever given, in seconds. Longer frames are split.
+///
+/// In this time, the player's bullet moves 19.2 window pixels. It's 16 tall itself, so it can't
+/// skip anything that is at least one of the original screen's pixels tall.
+constexpr float max_step = 0.02f;
 
 } // namespace utils
 

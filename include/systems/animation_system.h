@@ -13,7 +13,7 @@ public:
   /// Shows the next frame of each animation whose time is up.
   ///
   /// @param coordinator Holds the entities' components.
-  /// @param dt The time since the last frame, in seconds.
+  /// @param dt The time since the last update, in seconds.
   void update(Coordinator& coordinator, float dt) const;
 };
 
