@@ -5,6 +5,7 @@
 #include <string>
 
 #include "components/animation.h"
+#include "components/bonus_ship.h"
 #include "components/bounds.h"
 #include "components/collider.h"
 #include "components/destroy_off_screen.h"
@@ -19,6 +20,7 @@
 #include "components/shield.h"
 #include "components/transform.h"
 #include "core/types.h"
+#include "game/bonus.h"
 #include "game/formation.h"
 #include "game/hud.h"
 #include "game/shields.h"
@@ -57,6 +59,7 @@ Game::~Game() { LOG_DEBUG("Game destroyed"); }
 
 void Game::init() {
   coordinator_.register_component<Animation>();
+  coordinator_.register_component<BonusShip>();
   coordinator_.register_component<Bounds>();
   coordinator_.register_component<Collider>();
   coordinator_.register_component<DestroyOffScreen>();
@@ -97,6 +100,8 @@ void Game::init() {
     coordinator_.make_signature<Transform, Renderable>());
 
   // Paths are relative to the repo root, where `--target run` starts the game
+  bonus_explosion_texture_.load_from_file(renderer_, "res/txrs/ufo_explosion.png");
+  bonus_ship_texture_.load_from_file(renderer_, "res/txrs/ufo.png");
   explosion_texture_.load_from_file(renderer_, "res/txrs/explosion.png");
   invaders_texture_.load_from_file(renderer_, "res/txrs/invaders.png");
   player_texture_.load_from_file(renderer_, "res/txrs/player.png");
@@ -143,6 +148,8 @@ void Game::update(float dt) {
   off_screen_system_->update(coordinator_);
   lifetime_system_->update(coordinator_, dt);
   animation_system_->update(coordinator_, dt);
+  update_bonus_ship(dt);
+  reload_left_ -= dt;
 
   // Everything is where it ends up this frame, so this is the time to look for hits
   handle_collisions();
@@ -165,8 +172,7 @@ void Game::update(float dt) {
 
   // Last, so the bullet starts from where the ship ends up this frame. Like in the original game,
   // the next shot also waits for the explosion of the last hit to end
-  if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_) &&
-      lifetime_system_->entities_.empty()) {
+  if (input_.fire && !player_bullet_system_->any_on_screen(coordinator_) && reload_left_ <= 0) {
     fire_bullet();
   }
 }
@@ -325,6 +331,7 @@ void Game::fire_bullet() {
     bullet, Collider{{0, 0, static_cast<float>(sprite.w), static_cast<float>(sprite.h)}});
   coordinator_.add_component(bullet, PlayerBullet{});
   coordinator_.add_component(bullet, DestroyOffScreen{});
+  ++shots_;
 }
 
 void Game::fire_invader_bullet(Entity invader) {
@@ -375,6 +382,10 @@ void Game::handle_hit(Entity attacker, Entity target) {
       coordinator_.has_component<Invader>(target)) {
     coordinator_.destroy_entity(attacker);
     destroy_invader(target);
+  } else if (coordinator_.has_component<PlayerBullet>(attacker) &&
+             coordinator_.has_component<BonusShip>(target)) {
+    coordinator_.destroy_entity(attacker);
+    destroy_bonus_ship(target);
   } else if (coordinator_.has_component<InvaderBullet>(attacker) &&
              coordinator_.has_component<Player>(target)) {
     lose_life();
@@ -436,6 +447,93 @@ void Game::destroy_invader(Entity invader) {
   coordinator_.add_component(explosion,
                              Renderable{.texture = &explosion_texture_, .source = sprite});
   coordinator_.add_component(explosion, Lifetime{seconds});
+  reload_left_ = seconds;
+}
+
+void Game::update_bonus_ship(float dt) {
+  next_bonus_ship_ -= dt;
+  if (next_bonus_ship_ <= 0 && std::ssize(fleet_system_->entities_) >= bonus::min_invaders) {
+    next_bonus_ship_ = bonus::interval;
+    create_bonus_ship();
+  }
+
+  if (bonus_explosion_left_ > 0) {
+    bonus_explosion_left_ -= dt;
+    if (bonus_explosion_left_ <= 0) {
+      show_bonus_points();
+    }
+  }
+}
+
+void Game::create_bonus_ship() {
+  constexpr float scale = utils::pixel_scale;
+  // How long each picture of the lights shows: 6 frames at 60 fps
+  constexpr float seconds_per_frame = 6.0f / 60.0f;
+  constexpr float width = bonus::sprite_width;
+  constexpr float height = bonus::sprite_height;
+
+  // It starts with one column of pixels on screen, or it would count as having left already
+  const bool from_left = bonus::from_left(shots_);
+  const float left = from_left ? (1 - width) * scale : utils::width - scale;
+  const float speed = (from_left ? bonus::speed : -bonus::speed) * scale;
+
+  const Entity ship = coordinator_.create_entity();
+  coordinator_.add_component(
+    ship, Transform{.position = {left, bonus::top * scale}, .scale = {scale, scale}});
+  coordinator_.add_component(
+    ship, Renderable{.texture = &bonus_ship_texture_,
+                     .source = {0, 0, bonus::sprite_width, bonus::sprite_height}});
+  coordinator_.add_component(ship, RigidBody{.velocity = {speed, 0}});
+  coordinator_.add_component(ship, Collider{{0, 0, width, height}});
+  coordinator_.add_component(ship, Animation{.frame_count = bonus::frame_count});
+  coordinator_.add_component(ship, FrameTimer{.seconds_per_frame = seconds_per_frame});
+  coordinator_.add_component(ship, BonusShip{});
+  coordinator_.add_component(ship, DestroyOffScreen{});
+}
+
+void Game::destroy_bonus_ship(Entity ship) {
+  // All of ufo_explosion.png
+  constexpr SDL_Rect sprite{0, 0, 20, 7};
+  constexpr float scale = utils::pixel_scale;
+  // 21 frames at 60 fps, like the original game
+  constexpr float seconds = 21.0f / 60.0f;
+
+  // There's only ever one bullet, so the last shot is the one that hit
+  bonus_points_ = bonus::points(shots_);
+  score_ += bonus_points_;
+  LOG_INFO("Bonus ship: {} points. Score: {}", bonus_points_, score_);
+  set_text(score_text_, score_texture_, format_score(score_));
+
+  // Read the position before destroying the ship, because its components go with it
+  const Vec2 ship_position = coordinator_.get_component<Transform>(ship).position;
+  coordinator_.destroy_entity(ship);
+
+  bonus_center_x_ = ship_position.x / scale + bonus::sprite_width / 2.0f;
+  bonus_explosion_left_ = seconds;
+
+  const Vec2 position{(bonus_center_x_ - sprite.w / 2.0f) * scale, ship_position.y};
+
+  const Entity explosion = coordinator_.create_entity();
+  coordinator_.add_component(explosion, Transform{.position = position, .scale = {scale, scale}});
+  coordinator_.add_component(explosion,
+                             Renderable{.texture = &bonus_explosion_texture_, .source = sprite});
+  coordinator_.add_component(explosion, Lifetime{seconds});
+}
+
+void Game::show_bonus_points() {
+  // 72 frames at 60 fps, like the original game
+  constexpr float seconds = 72.0f / 60.0f;
+  // Every character of the font is 8 pixels wide
+  constexpr float character_width = 8;
+  constexpr float screen_width = static_cast<float>(utils::width) / utils::pixel_scale;
+
+  const std::string text = std::to_string(bonus_points_);
+  const float width = static_cast<float>(text.size()) * character_width;
+  // Centered on where the ship was, but never partly off the screen
+  const float left = std::clamp(bonus_center_x_ - width / 2, 0.0f, screen_width - width);
+
+  const Entity points = create_text(bonus_points_texture_, text, {left, bonus::top});
+  coordinator_.add_component(points, Lifetime{seconds});
 }
 
 void Game::lose_life() {
