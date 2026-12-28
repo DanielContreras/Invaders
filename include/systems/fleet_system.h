@@ -21,7 +21,7 @@ public:
   /// Takes a step if it's time for one, or several after a long frame.
   ///
   /// @param coordinator Holds the invaders' components.
-  /// @param dt The time since the last frame, in seconds.
+  /// @param dt The time since the last update, in seconds.
   void update(Coordinator& coordinator, float dt);
 
   /// How many seconds there are between two steps.
