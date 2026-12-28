@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Four shields that bullets chip away from both sides, and that invaders trample ([#76](https://github.com/DanielContreras/Invaders/issues/76))
+
 ## [0.6.0] - 2026-12-27
 
 ### Added

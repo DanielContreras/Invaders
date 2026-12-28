@@ -31,6 +31,7 @@ An entity is what its components make it. There's no `Ship` class and no `Bullet
 | Invader | `Transform`, `Renderable`, `Collider`, `Animation`, `Invader` |
 | Player's bullet | `Transform`, `Renderable`, `RigidBody`, `Collider`, `PlayerBullet`, `DestroyOffScreen` |
 | Invader's bullet | `Transform`, `Renderable`, `RigidBody`, `Collider`, `Animation`, `FrameTimer`, `InvaderBullet`, `DestroyOffScreen` |
+| Shield | `Transform`, `Renderable`, `Collider`, `Shield` |
 | Explosion of an invader | `Transform`, `Renderable`, `Lifetime` |
 | Text and spare ships | `Transform`, `Renderable` |
 

@@ -16,11 +16,14 @@
 #include "components/player_bullet.h"
 #include "components/renderable.h"
 #include "components/rigid_body.h"
+#include "components/shield.h"
 #include "components/transform.h"
 #include "core/types.h"
 #include "game/formation.h"
 #include "game/hud.h"
+#include "game/shields.h"
 #include "log.h"
+#include "sdlwrap/surface.h"
 #include "systems/animation_system.h"
 #include "systems/bounds_system.h"
 #include "systems/collision_system.h"
@@ -64,6 +67,7 @@ void Game::init() {
   coordinator_.register_component<Player>();
   coordinator_.register_component<PlayerBullet>();
   coordinator_.register_component<RigidBody>();
+  coordinator_.register_component<Shield>();
   coordinator_.register_component<Transform>();
   coordinator_.register_component<Renderable>();
 
@@ -102,6 +106,7 @@ void Game::init() {
 
   create_player();
   create_invaders();
+  create_shields();
   create_hud();
 }
 
@@ -204,6 +209,43 @@ void Game::create_invaders() {
       coordinator_.add_component(invader, Invader{.type = type, .column = column});
     }
   }
+}
+
+void Game::create_shields() {
+  constexpr float scale = utils::pixel_scale;
+
+  for (int i = 0; i < shields::count; ++i) {
+    const Entity shield = coordinator_.create_entity();
+    coordinator_.add_component(
+      shield, Transform{.position = shields::position(i), .scale = {scale, scale}});
+    coordinator_.add_component(
+      shield, Renderable{.texture = &shields_texture_,
+                         .source = {i * Shield::width, 0, Shield::width, Shield::height}});
+    coordinator_.add_component(shield, Collider{{0, 0, Shield::width, Shield::height}});
+    coordinator_.add_component(shield, shields::create());
+    shields_.push_back(shield);
+  }
+  draw_shields();
+}
+
+void Game::draw_shields() {
+  // The same green as the ship
+  constexpr SDL_Color green{0, 255, 0, 255};
+
+  SDLWrap::Surface surface(shields::count * Shield::width, Shield::height);
+  for (const Entity entity : shields_) {
+    const auto& shield = coordinator_.get_component<Shield>(entity);
+    const int left = coordinator_.get_component<Renderable>(entity).source.x;
+
+    for (int y = 0; y < Shield::height; ++y) {
+      for (int x = 0; x < Shield::width; ++x) {
+        if (shield.pixels[y][x]) {
+          surface.fill({left + x, y, 1, 1}, green);
+        }
+      }
+    }
+  }
+  shields_texture_.create_from_surface(renderer_, surface);
 }
 
 void Game::create_hud() {
@@ -320,22 +362,53 @@ void Game::fire_invader_bullet(Entity invader) {
 
 void Game::handle_collisions() {
   for (const Collision& hit : collision_system_->find_collisions(coordinator_)) {
-    // The bullet can be either one, so try both ways around
+    // The attacker can be either one, so try both ways around
     handle_hit(hit.first, hit.second);
     handle_hit(hit.second, hit.first);
   }
 }
 
-void Game::handle_hit(Entity bullet, Entity target) {
+void Game::handle_hit(Entity attacker, Entity target) {
   // An earlier hit this frame may have destroyed one of them. Then it has no components left, so
   // neither of these matches
-  if (coordinator_.has_component<PlayerBullet>(bullet) &&
+  if (coordinator_.has_component<PlayerBullet>(attacker) &&
       coordinator_.has_component<Invader>(target)) {
-    coordinator_.destroy_entity(bullet);
+    coordinator_.destroy_entity(attacker);
     destroy_invader(target);
-  } else if (coordinator_.has_component<InvaderBullet>(bullet) &&
+  } else if (coordinator_.has_component<InvaderBullet>(attacker) &&
              coordinator_.has_component<Player>(target)) {
     lose_life();
+  } else if (coordinator_.has_component<Shield>(target)) {
+    hit_shield(attacker, target);
+  }
+}
+
+void Game::hit_shield(Entity attacker, Entity shield) {
+  const bool is_player_bullet = coordinator_.has_component<PlayerBullet>(attacker);
+  const bool is_bullet = is_player_bullet || coordinator_.has_component<InvaderBullet>(attacker);
+  if (!is_bullet && !coordinator_.has_component<Invader>(attacker)) {
+    return;
+  }
+
+  // Where the attacker is, in the shield's own pixels
+  const Vec2 offset = coordinator_.get_component<Transform>(attacker).position -
+                      coordinator_.get_component<Transform>(shield).position;
+  Rect box = coordinator_.get_component<Collider>(attacker).box;
+  box.x += offset.x / utils::pixel_scale;
+  box.y += offset.y / utils::pixel_scale;
+
+  auto& pixels = coordinator_.get_component<Shield>(shield);
+  if (!is_bullet) {
+    if (shields::erase(pixels, box)) {
+      draw_shields();
+    }
+    return;
+  }
+
+  const auto direction = is_player_bullet ? shields::Direction::up : shields::Direction::down;
+  if (shields::hit(pixels, box, direction)) {
+    coordinator_.destroy_entity(attacker);
+    draw_shields();
   }
 }
 

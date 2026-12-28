@@ -23,7 +23,18 @@ public:
   /// @param path The file, relative to the folder the game runs from.
   /// @throws Error If the file can't be loaded.
   explicit Surface(const std::string& path);
+  /// Creates a transparent image to draw on with fill().
+  ///
+  /// @param width How wide it is, in pixels.
+  /// @param height How tall it is, in pixels.
+  /// @throws Error If it can't be created.
+  Surface(int width, int height);
 
+  /// Fills a rectangle with one color.
+  ///
+  /// @param rect The rectangle, in pixels. Any part outside the image is ignored.
+  /// @param color The color, which replaces what was there.
+  void fill(const SDL_Rect& rect, SDL_Color color);
   /// SDL's own surface.
   ///
   /// It's only for passing to SDL functions. This object still owns it, so don't free it.
