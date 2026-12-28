@@ -31,8 +31,9 @@ An entity is what its components make it. There's no `Ship` class and no `Bullet
 | Invader | `Transform`, `Renderable`, `Collider`, `Animation`, `Invader` |
 | Player's bullet | `Transform`, `Renderable`, `RigidBody`, `Collider`, `PlayerBullet`, `DestroyOffScreen` |
 | Invader's bullet | `Transform`, `Renderable`, `RigidBody`, `Collider`, `Animation`, `FrameTimer`, `InvaderBullet`, `DestroyOffScreen` |
+| Bonus ship | `Transform`, `Renderable`, `RigidBody`, `Collider`, `Animation`, `FrameTimer`, `BonusShip`, `DestroyOffScreen` |
 | Shield | `Transform`, `Renderable`, `Collider`, `Shield` |
-| Explosion of an invader | `Transform`, `Renderable`, `Lifetime` |
+| Explosions, and the bonus ship's points | `Transform`, `Renderable`, `Lifetime` |
 | Text and spare ships | `Transform`, `Renderable` |
 
 That makes behavior easy to reuse. `MovementSystem` moves everything with a `Transform` and a `RigidBody`, so it moves the ship and both kinds of bullets without knowing what they are. Invaders have no `RigidBody`, so it leaves them alone, and `FleetSystem` moves them instead.
@@ -71,13 +72,14 @@ Hits are only noticed where things end up. In a slow frame, a bullet could move 
 | 2. `MovementSystem` | Moves everything that has a velocity | |
 | 3. `FleetSystem` | Marches the invaders | |
 | 4. `BoundsSystem` | Pulls the ship back onto the screen | After the movement, because it corrects the new position |
-| 5. `OffScreenSystem` | Destroys bullets that left the screen | After the movement, for the same reason |
-| 6. `LifetimeSystem` | Destroys explosions whose time is up | |
-| 7. `AnimationSystem` | Shows the next frame of the invaders' bullets | |
-| 8. Collisions | Finds what overlaps, and decides what that means | After everything has moved, so it sees where things end up |
-| 9. Landing | Ends the game if the invaders reached the ship | After the hits, so an invader that was just destroyed can't land |
-| 10. `InvaderFireSystem` | Picks an invader to shoot | After the hits, so an invader that was just destroyed can't shoot |
-| 11. The player's shot | Fires if Space is held and no earlier shot is in the way | Last, so the bullet starts where the ship ended up |
+| 5. `OffScreenSystem` | Destroys bullets and bonus ships that left the screen | After the movement, for the same reason |
+| 6. `LifetimeSystem` | Destroys explosions and points whose time is up | |
+| 7. `AnimationSystem` | Shows the next frame of the invaders' bullets and the bonus ship | |
+| 8. The bonus ship | Sends one when it's time, and shows what a hit one was worth | |
+| 9. Collisions | Finds what overlaps, and decides what that means | After everything has moved, so it sees where things end up |
+| 10. Landing | Ends the game if the invaders reached the ship | After the hits, so an invader that was just destroyed can't land |
+| 11. `InvaderFireSystem` | Picks an invader to shoot | After the hits, so an invader that was just destroyed can't shoot |
+| 12. The player's shot | Fires if Space is held and no earlier shot is in the way | Last, so the bullet starts where the ship ended up |
 
 There are two exceptions. While the ship explodes, only the explosion runs, and everything else waits, like in the original game. After game over, `update()` does nothing.
 

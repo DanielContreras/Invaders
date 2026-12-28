@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "core/coordinator.h"
+#include "game/bonus.h"
 #include "game/input.h"
 #include "math/vec2.h"
 #include "sdlwrap/font.h"
@@ -89,6 +90,14 @@ private:
   void hit_shield(Entity attacker, Entity shield);
   // Adds the invader's points to the score, and leaves an explosion in its place
   void destroy_invader(Entity invader);
+  // Sends a bonus ship when it's time for one, and shows the points once a hit one has exploded
+  void update_bonus_ship(float dt);
+  // Creates a bonus ship at the edge of the screen
+  void create_bonus_ship();
+  // Adds the bonus ship's points to the score, and leaves an explosion in its place
+  void destroy_bonus_ship(Entity ship);
+  // Shows for a moment what the last bonus ship was worth, where it was hit
+  void show_bonus_points();
   // Takes a life and blows up the ship
   void lose_life();
   // Starts the ship's explosion. Everything else stops until it ends
@@ -116,6 +125,8 @@ private:
   PlayerSystem* player_system_ = nullptr;
   RenderSystem* render_system_ = nullptr;
   // Declared after coordinator_, so it's destroyed before the entities that point to it
+  SDLWrap::Texture bonus_explosion_texture_;
+  SDLWrap::Texture bonus_ship_texture_;
   SDLWrap::Texture explosion_texture_;
   SDLWrap::Texture invaders_texture_;
   SDLWrap::Texture player_texture_;
@@ -128,6 +139,7 @@ private:
   SDLWrap::Texture high_score_label_texture_;
   SDLWrap::Texture high_score_texture_;
   SDLWrap::Texture lives_texture_;
+  SDLWrap::Texture bonus_points_texture_;
   SDLWrap::Font font_;
   // Set by create_player
   Entity player_ = 0;
@@ -145,6 +157,17 @@ private:
   int lives_ = 3;
   // Which of the three invader bullets comes next, counting from 0
   int next_invader_bullet_ = 0;
+  // How many shots the player has fired. They decide the bonus ship's points and its direction
+  int shots_ = 0;
+  // Seconds until the player can fire again after hitting an invader
+  float reload_left_ = 0.0f;
+  // Seconds until the next bonus ship
+  float next_bonus_ship_ = bonus::interval;
+  // Seconds until the bonus ship's explosion ends, or 0 when it isn't exploding
+  float bonus_explosion_left_ = 0.0f;
+  // Where the last bonus ship was hit, in the original screen's pixels, and what it was worth
+  float bonus_center_x_ = 0.0f;
+  int bonus_points_ = 0;
   // Seconds until the ship's explosion ends, or 0 when it isn't exploding
   float ship_explosion_left_ = 0.0f;
   bool is_over_ = false;

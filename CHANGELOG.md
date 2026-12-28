@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A bonus ship that crosses the top of the screen now and then, worth 50 to 300 points ([#77](https://github.com/DanielContreras/Invaders/issues/77))
 - Four shields that bullets chip away from both sides, and that invaders trample ([#76](https://github.com/DanielContreras/Invaders/issues/76))
 
 ### Fixed
