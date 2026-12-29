@@ -28,6 +28,16 @@ public:
   /// It's only for passing to SDL functions. This object still owns it, so don't free it.
   SDL_Renderer* get_renderer() const;
 
+  /// Draws a picture of a fixed size from now on, and scales it to the window.
+  ///
+  /// The picture keeps its shape, so there can be bars next to it. Everything that is drawn is
+  /// placed and measured in the picture's pixels, whatever the window's size is.
+  ///
+  /// @param width How wide the picture is.
+  /// @param height How tall the picture is.
+  /// @throws Error If SDL can't do it.
+  void set_logical_size(int width, int height);
+
   /// Fills the whole window with the drawing color, which is black unless something changes it.
   Renderer& clear();
   /// Draws part of a texture, stretched to fit. If that fails, it only logs an error.
@@ -43,6 +53,9 @@ public:
 
 private:
   UniquePtr<SDL_Renderer, SDL_DestroyRenderer> renderer_;
+  // What everything is drawn on before it's scaled to the window. It's empty until
+  // set_logical_size, and it's declared after renderer_, so it's destroyed first
+  UniquePtr<SDL_Texture, SDL_DestroyTexture> picture_;
 };
 
 } // namespace SDLWrap
