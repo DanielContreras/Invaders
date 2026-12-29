@@ -58,6 +58,8 @@ The `Coordinator` ties everything together, and the game only talks to that clas
 2. `update(dt)` moves the game forward by `dt` seconds.
 3. `render()` draws every entity.
 
+The game always draws a picture of `utils::width` x `utils::height` pixels. `main()` starts with a window that fits on the screen, and SDL scales the picture to the window. So the rest of the code never needs to know how large the window really is.
+
 Speeds are per second and get multiplied by `dt`, so the game runs equally fast at any frame rate.
 
 Hits are only noticed where things end up. In a slow frame, a bullet could move so far that it skips an invader, so `main()` splits a frame that took longer than `utils::max_step` into several shorter calls to `update()`. A normal frame is a single call.

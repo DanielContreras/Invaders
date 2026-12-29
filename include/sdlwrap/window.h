@@ -19,6 +19,11 @@ public:
   /// @throws Error If the window can't be opened.
   Window(const char* title, int w, int h, uint32_t flags);
 
+  /// The part of the main screen that windows can use, without things like the taskbar.
+  ///
+  /// @throws Error If SDL can't tell.
+  static SDL_Rect get_usable_bounds();
+
   /// SDL's own window.
   ///
   /// It's only for passing to SDL functions. This object still owns it, so don't free it.

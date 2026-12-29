@@ -13,6 +13,14 @@ Window::Window(const char* title, int w, int h, uint32_t flags)
   LOG_DEBUG("Window successfully initialized");
 }
 
+SDL_Rect Window::get_usable_bounds() {
+  SDL_Rect bounds;
+  // 0 is the main screen
+  if (SDL_GetDisplayUsableBounds(0, &bounds) != 0)
+    throw Error("SDL_GetDisplayUsableBounds failed");
+  return bounds;
+}
+
 SDL_Window* Window::get_window() const { return window_.get(); }
 
 int Window::get_width() const {

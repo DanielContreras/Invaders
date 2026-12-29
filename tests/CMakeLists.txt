@@ -6,7 +6,7 @@ add_executable(tests animation_system_test.cc animation_test.cc bonus_test.cc
   invader_fire_system_test.cc invader_test.cc
   lifetime_system_test.cc movement_system_test.cc off_screen_system_test.cc
   player_bullet_system_test.cc player_system_test.cc rect_test.cc shields_test.cc steps_test.cc
-  vec2_test.cc printers.h
+  utils_test.cc vec2_test.cc printers.h
   ${PROJECT_SOURCE_DIR}/src/game/shields.cc
   ${PROJECT_SOURCE_DIR}/src/systems/animation_system.cc
   ${PROJECT_SOURCE_DIR}/src/systems/bounds_system.cc

@@ -16,9 +16,17 @@ int main(int /*argc*/, char* /*argv*/[]) {
   try {
     SDLWrap::SDL sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     sdl.init_TTF();
-    SDLWrap::Window window("Space Invaders", utils::width, utils::height, SDL_WINDOW_SHOWN);
+
+    // Start as large as the screen allows. After that, the player can resize the window
+    const SDL_Rect screen = SDLWrap::Window::get_usable_bounds();
+    const int scale = utils::window_scale(screen.w, screen.h);
+    SDLWrap::Window window("Space Invaders", utils::original_width * scale,
+                           utils::original_height * scale, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+    LOG_INFO("Room on the screen: {} x {}, window scale: {}", screen.w, screen.h, scale);
     LOG_INFO("Window refresh rate: {}", window.get_refresh_rate());
     SDLWrap::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
+    // The game always draws the same picture, and SDL scales it to the window
+    renderer.set_logical_size(utils::width, utils::height);
 
     invaders::Game game(renderer);
     game.init();
