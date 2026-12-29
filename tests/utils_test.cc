@@ -11,6 +11,14 @@ TEST_CASE("The window starts as large as the screen allows", "[utils]") {
   REQUIRE(utils::window_scale(2560, 1392) == 4);
 }
 
+TEST_CASE("The window uses the next scale as soon as it fits", "[utils]") {
+  // 3x is 672 x 768, and the title bar needs 40 more
+  REQUIRE(utils::window_scale(1920, 808) == 3);
+  REQUIRE(utils::window_scale(1920, 807) == 2);
+  REQUIRE(utils::window_scale(672, 2000) == 3);
+  REQUIRE(utils::window_scale(671, 2000) == 2);
+}
+
 TEST_CASE("The window leaves room for its title bar", "[utils]") {
   // Exactly as tall as the game at 3x, so the title bar wouldn't fit
   REQUIRE(utils::window_scale(1920, 3 * utils::original_height) == 2);
