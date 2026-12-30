@@ -54,7 +54,10 @@ constexpr Vec2 ship_start{ship_max_x / 2, utils::height - 32.0f * utils::pixel_s
 
 } // namespace
 
-Game::Game(SDLWrap::Renderer& renderer) : renderer_(renderer) { LOG_DEBUG("Game initialized"); }
+Game::Game(SDLWrap::Renderer& renderer, SDLWrap::Mixer& mixer)
+    : renderer_(renderer), sounds_(mixer) {
+  LOG_DEBUG("Game initialized");
+}
 
 Game::~Game() { LOG_DEBUG("Game destroyed"); }
 
@@ -167,6 +170,7 @@ void Game::update(float dt) {
   }
 
   update_wave(dt);
+  update_sounds(dt);
 
   // After the collisions, so an invader that was just destroyed can't shoot
   if (const auto shooter = invader_fire_system_->update(coordinator_, dt)) {
@@ -337,6 +341,7 @@ void Game::fire_bullet() {
   coordinator_.add_component(bullet, PlayerBullet{});
   coordinator_.add_component(bullet, DestroyOffScreen{});
   ++shots_;
+  sounds_.shoot();
 }
 
 void Game::fire_invader_bullet(Entity invader) {
@@ -437,6 +442,7 @@ void Game::destroy_invader(Entity invader) {
 
   score_ += points(coordinator_.get_component<Invader>(invader).type);
   LOG_INFO("Score: {}", score_);
+  sounds_.hit_invader();
   set_text(score_text_, score_texture_, format_score(score_));
 
   // Read the position before destroying the invader, because its components go with it
@@ -483,6 +489,7 @@ void Game::create_bonus_ship() {
   const float speed = (from_left ? bonus::speed : -bonus::speed) * scale;
 
   const Entity ship = coordinator_.create_entity();
+  bonus_ship_ = ship;
   coordinator_.add_component(
     ship, Transform{.position = {left, bonus::top * scale}, .scale = {scale, scale}});
   coordinator_.add_component(
@@ -507,6 +514,7 @@ void Game::destroy_bonus_ship(Entity ship) {
   bonus_points_ = bonus::points(shots_);
   score_ += bonus_points_;
   LOG_INFO("Bonus ship: {} points. Score: {}", bonus_points_, score_);
+  sounds_.hit_bonus_ship();
   set_text(score_text_, score_texture_, format_score(score_));
 
   // Read the position before destroying the ship, because its components go with it
@@ -582,7 +590,15 @@ void Game::start_next_wave() {
 
   fleet_system_->reset();
   invader_fire_system_->reset();
+  march_ = {};
   create_invaders();
+}
+
+void Game::update_sounds(float dt) {
+  if (const auto note = march_.update(static_cast<int>(fleet_system_->entities_.size()), dt)) {
+    sounds_.march(*note);
+  }
+  sounds_.hum(coordinator_.has_component<BonusShip>(bonus_ship_));
 }
 
 void Game::lose_life() {
@@ -593,6 +609,9 @@ void Game::lose_life() {
 
 void Game::explode_ship() {
   ship_explosion_left_ = 1.0f;
+  sounds_.explode_ship();
+  // Everything stands still now. update_sounds starts it again if the bonus ship is still there
+  sounds_.hum(false);
   update_lives();
   // Also the one that hit, so it can't hit twice, and the ship doesn't come back under another
   invader_bullet_system_->destroy_all(coordinator_);

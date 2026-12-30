@@ -30,6 +30,11 @@ public:
   Mixer(const Mixer&) = delete;
   Mixer& operator=(const Mixer&) = delete;
 
+  /// Sets how loud all channels are. Music isn't affected.
+  ///
+  /// @param volume From 0 for silent to 1 for as loud as the sound files are.
+  void set_volume(float volume);
+
   /// Plays a sound. If that fails, it only logs an error.
   ///
   /// @param channel The channel to play it on, or -1 for the first free one. A sound that is

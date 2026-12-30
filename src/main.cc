@@ -28,7 +28,10 @@ int main(int /*argc*/, char* /*argv*/[]) {
     // The game always draws the same picture, and SDL scales it to the window
     renderer.set_logical_size(utils::width, utils::height);
 
-    invaders::Game game(renderer);
+    // 1024 samples are 23 milliseconds, so a sound starts practically right away
+    SDLWrap::Mixer mixer(44100, AUDIO_S16SYS, 2, 1024);
+
+    invaders::Game game(renderer, mixer);
     game.init();
 
     SDL_Event event;
