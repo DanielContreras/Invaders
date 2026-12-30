@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "game/formation.h"
+#include "game/shields.h"
 #include "printers.h"
 #include "utils.h"
 
@@ -34,6 +35,25 @@ TEST_CASE("Invaders are evenly spaced", "[formation]") {
 
   REQUIRE(formation::position(0, 1) - formation::position(0, 0) == Vec2{step, 0});
   REQUIRE(formation::position(1, 0) - formation::position(0, 0) == Vec2{0, step});
+}
+
+TEST_CASE("Every wave after the first starts lower than the first", "[formation]") {
+  REQUIRE(formation::wave_drop(0) == 0);
+  REQUIRE(formation::wave_drop(1) == 24);
+  REQUIRE(formation::wave_drop(8) == 56);
+  // Starts over with the second wave's height, not with the first one's
+  REQUIRE(formation::wave_drop(9) == 24);
+}
+
+TEST_CASE("No wave starts inside the shields", "[formation]") {
+  const float lowest_row = formation::position(formation::rows - 1, 0).y;
+
+  for (int wave = 0; wave < 20; ++wave) {
+    INFO("Wave " << wave);
+    const int below = formation::wave_drop(wave) + formation::sprite_height;
+    const float bottom = lowest_row + static_cast<float>(below * utils::pixel_scale);
+    REQUIRE(bottom <= shields::position(0).y);
+  }
 }
 
 TEST_CASE("Each invader type's hitbox fits inside its sprite", "[formation]") {

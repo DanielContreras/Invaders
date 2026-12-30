@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iterator>
 #include <string>
+#include <vector>
 
 #include "components/animation.h"
 #include "components/bonus_ship.h"
@@ -165,6 +166,8 @@ void Game::update(float dt) {
     return;
   }
 
+  update_wave(dt);
+
   // After the collisions, so an invader that was just destroyed can't shoot
   if (const auto shooter = invader_fire_system_->update(coordinator_, dt)) {
     fire_invader_bullet(*shooter);
@@ -200,6 +203,7 @@ void Game::create_player() {
 
 void Game::create_invaders() {
   constexpr float scale = utils::pixel_scale;
+  const Vec2 drop{0, formation::wave_drop(wave_) * scale};
 
   for (int row = 0; row < formation::rows; ++row) {
     const InvaderType type = formation::type_in_row(row);
@@ -207,7 +211,8 @@ void Game::create_invaders() {
     for (int column = 0; column < formation::columns; ++column) {
       const Entity invader = coordinator_.create_entity();
       coordinator_.add_component(
-        invader, Transform{.position = formation::position(row, column), .scale = {scale, scale}});
+        invader,
+        Transform{.position = formation::position(row, column) + drop, .scale = {scale, scale}});
       coordinator_.add_component(
         invader, Renderable{.texture = &invaders_texture_, .source = formation::sprite(type)});
       coordinator_.add_component(invader, Collider{formation::hitbox(type)});
@@ -534,6 +539,50 @@ void Game::show_bonus_points() {
 
   const Entity points = create_text(bonus_points_texture_, text, {left, bonus::top});
   coordinator_.add_component(points, Lifetime{seconds});
+}
+
+void Game::update_wave(float dt) {
+  // 48 frames at 60 fps, like the original game
+  constexpr float pause = 48.0f / 60.0f;
+
+  if (!fleet_system_->entities_.empty()) {
+    return;
+  }
+  wave_over_for_ += dt;
+  if (wave_over_for_ >= pause) {
+    start_next_wave();
+  }
+}
+
+void Game::start_next_wave() {
+  ++wave_;
+  wave_over_for_ = 0.0f;
+  LOG_INFO("Wave {}", wave_ + 1);
+
+  // Bullets and the bonus ship are what can fly off the screen, and explosions and points are what
+  // has a lifetime. Copied first, because destroying an entity changes the systems' lists
+  std::vector<Entity> leftovers(off_screen_system_->entities_.begin(),
+                                off_screen_system_->entities_.end());
+  leftovers.insert(leftovers.end(), lifetime_system_->entities_.begin(),
+                   lifetime_system_->entities_.end());
+  for (const Entity entity : leftovers) {
+    coordinator_.destroy_entity(entity);
+  }
+
+  // Like in the original game, the bonus ship's timer and points also start over
+  shots_ = 0;
+  next_bonus_ship_ = bonus::interval;
+  bonus_explosion_left_ = 0.0f;
+
+  coordinator_.get_component<Transform>(player_).position = ship_start;
+  for (const Entity shield : shields_) {
+    coordinator_.get_component<Shield>(shield) = shields::create();
+  }
+  draw_shields();
+
+  fleet_system_->reset();
+  invader_fire_system_->reset();
+  create_invaders();
 }
 
 void Game::lose_life() {

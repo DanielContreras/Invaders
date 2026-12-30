@@ -24,6 +24,9 @@ public:
   /// @param dt The time since the last update, in seconds.
   void update(Coordinator& coordinator, float dt);
 
+  /// Gets ready for a new fleet, which starts by marching to the right.
+  void reset();
+
   /// How many seconds there are between two steps.
   ///
   /// Fewer invaders means less time, so the fleet speeds up.

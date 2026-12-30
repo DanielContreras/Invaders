@@ -64,6 +64,18 @@ TEST_CASE("Invaders wait between shots", "[invader_fire]") {
   }
 }
 
+TEST_CASE("A new wave doesn't shoot right away", "[invader_fire]") {
+  InvaderFireWorld world;
+  // The time goes on while there's nobody left to shoot
+  REQUIRE(world.system->update(world.coordinator, interval) == std::nullopt);
+
+  world.system->reset();
+  const Entity invader = world.add_invader(0, 100);
+
+  REQUIRE(world.system->update(world.coordinator, interval / 2) == std::nullopt);
+  REQUIRE(world.system->update(world.coordinator, interval / 2) == invader);
+}
+
 TEST_CASE("Every column gets to shoot", "[invader_fire]") {
   InvaderFireWorld world;
   std::set<Entity> lowest;

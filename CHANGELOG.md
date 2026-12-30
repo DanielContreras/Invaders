@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A new wave of invaders that starts lower, once all of them are hit ([#78](https://github.com/eulerror/Invaders/issues/78))
 - A bonus ship that crosses the top of the screen now and then, worth 50 to 300 points ([#77](https://github.com/eulerror/Invaders/issues/77))
 - Four shields that bullets chip away from both sides, and that invaders trample ([#76](https://github.com/eulerror/Invaders/issues/76))
 

@@ -22,6 +22,8 @@ std::optional<Entity> InvaderFireSystem::update(Coordinator& coordinator, float 
   return shooters[pick(random_)];
 }
 
+void InvaderFireSystem::reset() { elapsed_ = 0.0f; }
+
 std::vector<Entity> InvaderFireSystem::lowest_invaders(Coordinator& coordinator) const {
   // From a column to its lowest invader so far
   std::map<int, Entity> lowest;

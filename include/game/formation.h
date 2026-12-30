@@ -3,6 +3,9 @@
 
 #include <SDL.h>
 
+#include <array>
+#include <cstddef>
+
 #include "components/invader.h"
 #include "math/rect.h"
 #include "math/vec2.h"
@@ -23,8 +26,21 @@ constexpr int sprite_height = 8; ///< How tall every invader's sprite is.
 constexpr int frame_count = 2;
 /// The distance from one invader's left (or top) edge to the next one's.
 constexpr int spacing = 16;
-/// The distance from the top of the screen to the first row's top edge.
+/// The distance from the top of the screen to the first row's top edge, in the first wave.
 constexpr int top = 64;
+
+/// How much lower than the first wave a wave starts, like in the original game.
+///
+/// The 8 waves after the first one get lower and lower. After that, those 8 repeat.
+///
+/// @param wave Which wave, counting from 0.
+constexpr int wave_drop(int wave) {
+  if (wave == 0) {
+    return 0;
+  }
+  constexpr std::array drops{24, 40, 48, 48, 48, 56, 56, 56};
+  return drops[static_cast<std::size_t>(wave - 1) % drops.size()];
+}
 
 /// Which type of invader a row has: one row of squids, then two of crabs, then the octopuses.
 constexpr InvaderType type_in_row(int row) {
@@ -66,7 +82,7 @@ constexpr Rect hitbox(InvaderType type) {
   return {};
 }
 
-/// Where an invader starts, with the whole formation centered.
+/// Where an invader starts in the first wave, with the whole formation centered.
 ///
 /// @param row The invader's row, from 0 to rows - 1.
 /// @param column The invader's column, from 0 to columns - 1.

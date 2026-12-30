@@ -24,15 +24,15 @@ constexpr float speed = 40; ///< How far it flies per second.
 
 /// Whether the next bonus ship comes from the left. Otherwise, it comes from the right.
 ///
-/// @param shots How many shots the player has fired so far.
+/// @param shots How many shots the player has fired in this wave.
 constexpr bool from_left(int shots) { return shots % 2 != 0; }
 
 /// How many points the bonus ship is worth.
 ///
-/// It looks random, but it only depends on the number of shots. The 8th shot is worth the most,
-/// and so is every 15th one after that.
+/// It looks random, but it only depends on the number of shots. In each wave, the 8th shot is worth
+/// the most, and so is every 15th one after that.
 ///
-/// @param shot Which of the player's shots hit it, counting from 1.
+/// @param shot Which of the player's shots in this wave hit it, counting from 1.
 constexpr int points(int shot) {
   constexpr std::array table{100, 50, 50, 100, 150, 100, 100, 50, 300, 100, 100, 100, 50, 150, 100};
   return table[static_cast<std::size_t>(shot) % table.size()];

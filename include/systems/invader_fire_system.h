@@ -27,6 +27,9 @@ public:
   /// @return The invader that shoots this frame, or nothing if it isn't time yet or none are left.
   std::optional<Entity> update(Coordinator& coordinator, float dt);
 
+  /// Starts the wait for the next shot over, so that a new wave doesn't shoot right away.
+  void reset();
+
   /// Finds the invaders that can shoot: the lowest one of each column.
   ///
   /// The others would hit the ones below them.
