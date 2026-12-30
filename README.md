@@ -1,9 +1,9 @@
 # Invaders
 
-[![Linux](https://github.com/DanielContreras/Invaders/actions/workflows/linux.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/linux.yml)
-[![Windows](https://github.com/DanielContreras/Invaders/actions/workflows/windows.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/windows.yml)
-[![Checks](https://github.com/DanielContreras/Invaders/actions/workflows/checks.yml/badge.svg)](https://github.com/DanielContreras/Invaders/actions/workflows/checks.yml)
-[![Release](https://img.shields.io/github/v/release/DanielContreras/Invaders)](https://github.com/DanielContreras/Invaders/releases/latest)
+[![Linux](https://github.com/eulerror/Invaders/actions/workflows/linux.yml/badge.svg)](https://github.com/eulerror/Invaders/actions/workflows/linux.yml)
+[![Windows](https://github.com/eulerror/Invaders/actions/workflows/windows.yml/badge.svg)](https://github.com/eulerror/Invaders/actions/workflows/windows.yml)
+[![Checks](https://github.com/eulerror/Invaders/actions/workflows/checks.yml/badge.svg)](https://github.com/eulerror/Invaders/actions/workflows/checks.yml)
+[![Release](https://img.shields.io/github/v/release/eulerror/Invaders)](https://github.com/eulerror/Invaders/releases/latest)
 
 A Space Invaders-like game written in C++. For this project we use [SDL2](https://www.libsdl.org/) to handle the platform layer functions, such as audio and input. SDL2 will also handle the animations and rendering of the application. Using SDL2 allows the application to be built cross-platform with relative ease. We also use [spdlog](https://github.com/gabime/spdlog) for logging.
 
@@ -29,7 +29,7 @@ On Windows, the SDL2 libraries are installed automatically by vcpkg (see below).
 First, download the project
 
 ```shell
-git clone https://github.com/DanielContreras/Invaders && cd Invaders
+git clone https://github.com/eulerror/Invaders && cd Invaders
 ```
 
 ## Building and Running on Linux
@@ -130,7 +130,7 @@ You can also open the project folder in Visual Studio or VS Code, pick the `wind
 
 [Architecture](docs/architecture.md) explains how the game is put together, and how to add a component or a system.
 
-The [API reference](https://danielcontreras.github.io/Invaders/) is generated from the comments in the headers with [Doxygen](https://www.doxygen.nl/), and updated on every change to `main`.
+The [API reference](https://eulerror.github.io/Invaders/) is generated from the comments in the headers with [Doxygen](https://www.doxygen.nl/), and updated on every change to `main`.
 
 To build it yourself, install Doxygen with `sudo pacman -S doxygen` on Arch Linux, `sudo apt install doxygen` on Ubuntu or Debian, or `winget install DimitriVanHeesch.Doxygen` on Windows. Then configure again and build the `docs` target:
 
@@ -143,10 +143,10 @@ Open `build/linux/docs/html/index.html` in a browser to read it. On Windows, use
 
 ## Credits
 
-- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the [SIL Open Font License](https://github.com/DanielContreras/Invaders/blob/main/res/fonts/PressStart2P-OFL.txt)
+- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38, under the [SIL Open Font License](https://github.com/eulerror/Invaders/blob/main/res/fonts/PressStart2P-OFL.txt)
 - Sound effects: made for this game
 - Sprites: closely based on Taito's *Space Invaders* (1978)
 
 ## License
 
-This project is licensed under the MIT License, except for the font and the sprites - See the [License](https://github.com/DanielContreras/Invaders/blob/main/LICENSE) file for details.
+This project is licensed under the MIT License, except for the font and the sprites - See the [License](https://github.com/eulerror/Invaders/blob/main/LICENSE) file for details.
