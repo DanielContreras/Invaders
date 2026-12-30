@@ -21,6 +21,11 @@ Mixer::~Mixer() {
   LOG_DEBUG("SDL_Mixer successfully closed");
 }
 
+void Mixer::set_volume(float volume) {
+  // -1 means every channel
+  Mix_Volume(-1, static_cast<int>(volume * MIX_MAX_VOLUME));
+}
+
 int Mixer::play_channel(int channel, const Chunk& chunk, int loops) {
   int chan = Mix_PlayChannel(channel, chunk.get_chunk(), loops);
   if (chan == -1) {

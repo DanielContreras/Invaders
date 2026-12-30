@@ -9,6 +9,8 @@
 #include "core/coordinator.h"
 #include "game/bonus.h"
 #include "game/input.h"
+#include "game/march.h"
+#include "game/sounds.h"
 #include "math/vec2.h"
 #include "sdlwrap/font.h"
 #include "sdlwrap/texture.h"
@@ -26,6 +28,7 @@
 #include "systems/render_system.h"
 
 namespace SDLWrap {
+class Mixer;
 class Renderer;
 } // namespace SDLWrap
 
@@ -37,10 +40,12 @@ namespace invaders {
 /// render(), until is_running() is false.
 class Game {
 public:
-  /// Prepares an empty game.
+  /// Prepares an empty game, and loads its sounds.
   ///
   /// @param renderer Draws the game. It isn't owned, so it must outlive the game.
-  explicit Game(SDLWrap::Renderer& renderer);
+  /// @param mixer Plays the sounds. It isn't owned either.
+  /// @throws SDLWrap::Error If a sound can't be loaded.
+  Game(SDLWrap::Renderer& renderer, SDLWrap::Mixer& mixer);
   ~Game();
 
   /// Loads the textures and the font, and creates the starting entities.
@@ -102,6 +107,8 @@ private:
   void update_wave(float dt);
   // Clears the screen, repairs the shields, and sends the next, lower formation
   void start_next_wave();
+  // Plays the march, and the bonus ship's hum while there is one
+  void update_sounds(float dt);
   // Takes a life and blows up the ship
   void lose_life();
   // Starts the ship's explosion. Everything else stops until it ends
@@ -114,6 +121,8 @@ private:
   InputState input_;
   // Not owned: main() creates the renderer before the game and destroys it after
   SDLWrap::Renderer& renderer_;
+  Sounds sounds_;
+  March march_;
   Coordinator coordinator_;
   // Owned by coordinator_, which outlives every use of these pointers
   AnimationSystem* animation_system_ = nullptr;
@@ -170,6 +179,8 @@ private:
   int shots_ = 0;
   // Seconds until the player can fire again after hitting an invader
   float reload_left_ = 0.0f;
+  // The last bonus ship. Once it's gone, this entity has no BonusShip anymore
+  Entity bonus_ship_ = 0;
   // Seconds until the next bonus ship
   float next_bonus_ship_ = bonus::interval;
   // Seconds until the bonus ship's explosion ends, or 0 when it isn't exploding
