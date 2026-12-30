@@ -65,7 +65,7 @@ public:
 
 private:
   void create_player();
-  // Creates the whole formation
+  // Creates the whole formation, as low as the current wave starts
   void create_invaders();
   void create_shields();
   // Draws all shields into their texture. Call it when one of them changes
@@ -98,6 +98,10 @@ private:
   void destroy_bonus_ship(Entity ship);
   // Shows for a moment what the last bonus ship was worth, where it was hit
   void show_bonus_points();
+  // Once all invaders are gone, waits for a moment and then starts the next wave
+  void update_wave(float dt);
+  // Clears the screen, repairs the shields, and sends the next, lower formation
+  void start_next_wave();
   // Takes a life and blows up the ship
   void lose_life();
   // Starts the ship's explosion. Everything else stops until it ends
@@ -157,7 +161,12 @@ private:
   int lives_ = 3;
   // Which of the three invader bullets comes next, counting from 0
   int next_invader_bullet_ = 0;
-  // How many shots the player has fired. They decide the bonus ship's points and its direction
+  // Which wave this is, counting from 0
+  int wave_ = 0;
+  // Seconds since the last invader of this wave was hit
+  float wave_over_for_ = 0.0f;
+  // How many shots the player has fired in this wave. They decide the bonus ship's points and its
+  // direction
   int shots_ = 0;
   // Seconds until the player can fire again after hitting an invader
   float reload_left_ = 0.0f;

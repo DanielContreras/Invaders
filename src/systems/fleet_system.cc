@@ -22,6 +22,11 @@ void FleetSystem::update(Coordinator& coordinator, float dt) {
   }
 }
 
+void FleetSystem::reset() {
+  direction_ = 1.0f;
+  elapsed_ = 0.0f;
+}
+
 float FleetSystem::step_interval() const {
   // The original game moved one invader per frame at 60 fps, so a step of the whole fleet took
   // as many frames as there were invaders

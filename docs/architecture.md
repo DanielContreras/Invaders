@@ -80,8 +80,9 @@ Hits are only noticed where things end up. In a slow frame, a bullet could move 
 | 8. The bonus ship | Sends one when it's time, and shows what a hit one was worth | |
 | 9. Collisions | Finds what overlaps, and decides what that means | After everything has moved, so it sees where things end up |
 | 10. Landing | Ends the game if the invaders reached the ship | After the hits, so an invader that was just destroyed can't land |
-| 11. `InvaderFireSystem` | Picks an invader to shoot | After the hits, so an invader that was just destroyed can't shoot |
-| 12. The player's shot | Fires if Space is held and no earlier shot is in the way | Last, so the bullet starts where the ship ended up |
+| 11. The next wave | Starts it shortly after the last invader is hit | After the hits, because they decide whether any invaders are left |
+| 12. `InvaderFireSystem` | Picks an invader to shoot | After the hits, so an invader that was just destroyed can't shoot |
+| 13. The player's shot | Fires if Space is held and no earlier shot is in the way | Last, so the bullet starts where the ship ended up |
 
 There are two exceptions. While the ship explodes, only the explosion runs, and everything else waits, like in the original game. After game over, `update()` does nothing.
 

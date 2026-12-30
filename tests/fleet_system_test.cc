@@ -152,3 +152,17 @@ TEST_CASE("The fleet reaches a height once its lowest invader is below it", "[fl
   world.coordinator.destroy_entity(lowest);
   REQUIRE_FALSE(world.fleet->reached(world.coordinator, 215));
 }
+
+TEST_CASE("A new fleet marches to the right again", "[fleet]") {
+  FleetWorld world;
+  const Entity old = world.add_invader({utils::width - invader_width, 100});
+  // Turns around at the right edge, so the old fleet would go left from here
+  world.take_step();
+  world.coordinator.destroy_entity(old);
+
+  world.fleet->reset();
+  const Entity invader = world.add_invader({400, 100});
+  world.take_step();
+
+  REQUIRE(world.position(invader) == Vec2{400 + step, 100});
+}
